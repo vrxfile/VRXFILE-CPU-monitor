@@ -159,6 +159,7 @@ TRANSLATIONS = {
         "warn_no_clr": "Не установлен pythonnet (pip install pythonnet)",
         "warn_no_dll": "Не найден LibreHardwareMonitorLib.dll рядом со скриптом",
         "warn_dll_err": "Ошибка загрузки DLL (проверьте «Разблокировать» в свойствах)",
+        "warn_lhm_driver": "Нет доступа к датчикам мат. платы (проверьте PawnIO / Defender / права адм.)",
         "about_title": "Об авторе",
         "about_prog": "Монитор аппаратных ресурсов Windows",
         "about_author": "Автор:",
@@ -218,6 +219,7 @@ TRANSLATIONS = {
         "warn_no_clr": "pythonnet is missing (pip install pythonnet)",
         "warn_no_dll": "LibreHardwareMonitorLib.dll not found next to script",
         "warn_dll_err": "DLL load failed (check file Properties -> Unblock)",
+        "warn_lhm_driver": "Motherboard sensor driver blocked (check PawnIO / Defender / Admin)",
         "about_title": "About",
         "about_prog": "Windows Hardware Telemetry Monitor",
         "about_author": "Author:",
@@ -289,8 +291,31 @@ def elevate_if_needed() -> None:
         pass
 
 
+def enum_to_name(val) -> str:
+    """Safely resolve a .NET/pythonnet enum or Python enum value to its member name."""
+    if val is None:
+        return ""
+    # In pythonnet 3.x, str(enum) may return an integer string or '<Enum.Member ...>';
+    # calling .ToString() invokes the underlying .NET Enum.ToString() -> 'Fan', 'Temperature', etc.
+    try:
+        to_str = getattr(val, "ToString", None)
+        if callable(to_str):
+            text = str(to_str()).strip()
+            if text and not text.isdigit():
+                return text.split(".")[-1].strip()
+    except Exception:
+        pass
+    name = getattr(val, "name", None)
+    if isinstance(name, str) and name:
+        return name.strip()
+    text = str(val).strip()
+    if "." in text:
+        text = text.split(".")[-1]
+    return text.strip("<> ")
+
+
 def find_lhm_dll() -> Optional[str]:
-    """Locate LibreHardwareMonitorLib.dll next to the script, in libs/, or inside a PyInstaller bundle."""
+    """Locate LibreHardwareMonitorLib.dll next to the script, in libs/, PyInstaller bundle, or common folders."""
     candidates: List[str] = []
 
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
@@ -300,7 +325,19 @@ def find_lhm_dll() -> Optional[str]:
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
     cwd = os.getcwd()
-    for folder in (base_dir, os.path.join(base_dir, "libs"), cwd, os.path.join(cwd, "libs")):
+    search_dirs = [
+        base_dir,
+        os.path.join(base_dir, "libs"),
+        cwd,
+        os.path.join(cwd, "libs"),
+    ]
+    for env_var in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        root_dir = os.environ.get(env_var)
+        if root_dir:
+            search_dirs.append(os.path.join(root_dir, "LibreHardwareMonitor"))
+    search_dirs.append(r"C:\LibreHardwareMonitor")
+
+    for folder in search_dirs:
         candidates.append(os.path.join(folder, "LibreHardwareMonitorLib.dll"))
 
     for path in candidates:
@@ -435,7 +472,12 @@ class TelemetryCollector:
 
         self._is_admin = is_admin()
         self._lhm_computer = None
+        self._lhm_sensor_types: Dict[str, object] = {}
         self._lhm_warn_key: str = ""
+        self._dll_dir_handle = None
+
+        self._wmi_searcher_cls = None
+        self._wmi_failed_ns: set = set()
 
         self._nvml_ready = False
         self._nvml_count = 0
@@ -503,27 +545,65 @@ class TelemetryCollector:
             dll_dir = os.path.dirname(dll_path)
             if dll_dir not in sys.path:
                 sys.path.insert(0, dll_dir)
+            if hasattr(os, "add_dll_directory"):
+                try:
+                    self._dll_dir_handle = os.add_dll_directory(dll_dir)
+                except Exception:
+                    pass
 
-            clr.AddReference("LibreHardwareMonitorLib")
+            try:
+                clr.AddReference(dll_path)
+            except Exception:
+                clr.AddReference("LibreHardwareMonitorLib")
+
             from LibreHardwareMonitor import Hardware  # type: ignore[import-not-found]
 
+            # Cache native .NET SensorType enum values so comparisons work across pythonnet 2.x/3.x
+            sensor_type_enum = getattr(Hardware, "SensorType", None)
+            if sensor_type_enum is not None:
+                for member in ("Temperature", "Fan", "Control", "Load"):
+                    val = getattr(sensor_type_enum, member, None)
+                    if val is not None:
+                        self._lhm_sensor_types[member] = val
+
             computer = Hardware.Computer()
-            computer.IsCpuEnabled = True
-            computer.IsGpuEnabled = True
-            computer.IsMemoryEnabled = True
-            computer.IsMotherboardEnabled = True
-            computer.IsControllerEnabled = True
-            computer.IsStorageEnabled = True
-            computer.IsBatteryEnabled = False
-            computer.IsNetworkEnabled = False  # Network is polled faster via psutil
-            computer.IsPsuEnabled = True
+            for flag_name, flag_val in (
+                ("IsCpuEnabled", True),
+                ("IsGpuEnabled", True),
+                ("IsMemoryEnabled", True),
+                ("IsMotherboardEnabled", True),
+                ("IsControllerEnabled", True),
+                ("IsStorageEnabled", True),
+                ("IsPsuEnabled", True),
+                ("IsBatteryEnabled", False),
+                ("IsNetworkEnabled", False),  # Network is polled faster via psutil
+            ):
+                if hasattr(computer, flag_name):
+                    setattr(computer, flag_name, flag_val)
+
             computer.Open()
+
+            # Warm-up pass across all Hardware and SubHardware (SuperIO/EC chips often populate RPMs on 2nd update)
+            for hw in computer.Hardware:
+                self._warmup_lhm_node(hw)
 
             self._lhm_computer = computer
             self._lhm_warn_key = "" if self._is_admin else "warn_no_admin"
         except Exception:
             self._lhm_computer = None
             self._lhm_warn_key = "warn_dll_err"
+
+    def _warmup_lhm_node(self, hw) -> None:
+        """Safely update a hardware node and all SubHardware recursively during initialization."""
+        try:
+            hw.Update()
+        except Exception:
+            pass
+        try:
+            for sub in hw.SubHardware:
+                self._warmup_lhm_node(sub)
+        except Exception:
+            pass
 
     def _close_lhm(self) -> None:
         if self._lhm_computer is not None:
@@ -532,6 +612,23 @@ class TelemetryCollector:
             except Exception:
                 pass
             self._lhm_computer = None
+        if self._dll_dir_handle is not None:
+            try:
+                self._dll_dir_handle.close()
+            except Exception:
+                pass
+            self._dll_dir_handle = None
+
+    def _init_wmi_fallback(self) -> None:
+        """Initialize .NET System.Management WMI searcher for fallback fan/temp polling."""
+        if not HAS_CLR or sys.platform != "win32":
+            return
+        try:
+            clr.AddReference("System.Management")
+            from System.Management import ManagementObjectSearcher  # type: ignore[import-not-found]
+            self._wmi_searcher_cls = ManagementObjectSearcher
+        except Exception:
+            self._wmi_searcher_cls = None
 
     def _init_nvml(self) -> None:
         if not HAS_NVML:
@@ -551,13 +648,34 @@ class TelemetryCollector:
                 pass
             self._nvml_ready = False
 
+    def _is_sensor_type(self, sensor_type, expected_name: str) -> bool:
+        expected_enum = self._lhm_sensor_types.get(expected_name)
+        if expected_enum is not None:
+            try:
+                if sensor_type == expected_enum:
+                    return True
+            except Exception:
+                pass
+        return enum_to_name(sensor_type).lower() == expected_name.lower()
+
     def _classify_hw(self, hw_type: str, identifier: str) -> str:
         ht = (hw_type or "").lower()
         ident = (identifier or "").lower()
         if "cpu" in ht or "/intelcpu/" in ident or "/amdcpu/" in ident:
             return "cpu"
-        if any(k in ht for k in ("motherboard", "mainboard", "superio", "embedded")) or "/lpc/" in ident:
+        if (
+            any(k in ht for k in ("motherboard", "mainboard", "superio", "embedded", "ec"))
+            or "/lpc/" in ident
+            or "/ec/" in ident
+        ):
             return "mobo"
+        if (
+            any(k in ht for k in ("controller", "cooler", "aio", "water"))
+            or any(k in ident for k in ("/nzxt/", "/corsair/", "/aqua", "/kraken/", "/commander/", "/hid/"))
+        ):
+            return "controller"
+        if "psu" in ht or "/psu/" in ident:
+            return "psu"
         if "memory" in ht or "ram" in ht or "/ram" in ident:
             return "ram"
         if "gpu" in ht or "nvidia" in ident or "amdgpu" in ident or "intelgpu" in ident:
@@ -566,6 +684,23 @@ class TelemetryCollector:
             return "storage"
         return "other"
 
+    @staticmethod
+    def _is_primary_fan_name(name: str) -> bool:
+        low = name.lower()
+        return any(k in low for k in ("cpu", "pump", "aio", "gpu", "water", "opt"))
+
+    @staticmethod
+    def _format_fan_label(cat: str, s_name: str) -> str:
+        fan_name = s_name.strip() or "Fan"
+        low = fan_name.lower()
+        if cat == "gpu" and "gpu" not in low:
+            return f"GPU {fan_name}"
+        if cat == "cpu" and "cpu" not in low:
+            return f"CPU {fan_name}"
+        if cat == "psu" and "psu" not in low:
+            return f"PSU {fan_name}"
+        return fan_name
+
     def _collect_lhm_node(
         self,
         hw,
@@ -573,59 +708,229 @@ class TelemetryCollector:
         temps: Dict[str, List[Tuple[str, float]]],
         fans: List[Tuple[str, float]],
         gpu_loads: List[Tuple[str, float]],
+        diag: Dict[str, int],
     ) -> None:
-        """Recursively update and read sensors of a hardware node and all SubHardware (SuperIO, etc.)."""
+        """Recursively update and read sensors of a hardware node and all SubHardware (SuperIO, EC, controllers)."""
+        # Do NOT abort on Update() errors: parent Motherboard nodes may throw while SuperIO SubHardware works
         try:
             hw.Update()
         except Exception:
-            return
+            pass
 
-        hw_type = str(hw.HardwareType)
-        hw_ident = str(hw.Identifier)
-        hw_name = str(hw.Name)
+        hw_type = enum_to_name(getattr(hw, "HardwareType", ""))
+        hw_ident = str(getattr(hw, "Identifier", ""))
+        hw_name = str(getattr(hw, "Name", ""))
 
         cat = self._classify_hw(hw_type, hw_ident)
         if cat == "other" and parent_cat:
             cat = parent_cat
 
-        for sensor in hw.Sensors:
-            raw_val = sensor.Value
+        if cat == "mobo":
+            diag["mobo_nodes"] = diag.get("mobo_nodes", 0) + 1
+            if parent_cat == "mobo":
+                diag["mobo_subhw"] = diag.get("mobo_subhw", 0) + 1
+
+        temp_bucket = cat if cat in temps else "other"
+        node_rpm_fans: List[Tuple[str, float, float]] = []
+        node_ctrl_fans: List[Tuple[str, float]] = []
+
+        try:
+            sensors = list(hw.Sensors)
+        except Exception:
+            sensors = []
+
+        for sensor in sensors:
+            raw_val = getattr(sensor, "Value", None)
             if raw_val is None:
                 continue
             try:
                 val = float(raw_val)
             except (TypeError, ValueError):
                 continue
+            if not math.isfinite(val):
+                continue
 
-            s_type = str(sensor.SensorType)
-            s_name = str(sensor.Name)
+            s_type = getattr(sensor, "SensorType", None)
+            s_name = str(getattr(sensor, "Name", "")).strip()
 
-            if s_type == "Temperature":
+            if self._is_sensor_type(s_type, "Temperature"):
                 if -20.0 < val < 150.0:
                     label = s_name
-                    if cat in ("gpu", "storage") and hw_name:
+                    if temp_bucket in ("gpu", "storage") and hw_name:
                         short_hw = hw_name.split()[0]
                         if short_hw.lower() not in label.lower():
                             label = f"{short_hw} {label}"
-                    temps[cat].append((label, val))
+                    temps[temp_bucket].append((label, val))
 
-            elif s_type == "Fan":
+            elif self._is_sensor_type(s_type, "Fan"):
                 if val >= 0.0:
-                    fan_name = s_name
-                    if cat == "gpu" and "gpu" not in fan_name.lower():
-                        fan_name = f"GPU {fan_name}"
-                    fans.append((fan_name, val))
+                    raw_max = getattr(sensor, "Max", None)
+                    try:
+                        max_seen = float(raw_max) if raw_max is not None else val
+                    except (TypeError, ValueError):
+                        max_seen = val
+                    fan_name = self._format_fan_label(cat, s_name)
+                    node_rpm_fans.append((fan_name, val, max_seen))
 
-            elif s_type == "Load" and cat == "gpu":
+            elif self._is_sensor_type(s_type, "Control"):
+                if 0.0 <= val <= 100.0 and cat != "gpu":
+                    low = s_name.lower()
+                    is_fan_ctrl = (
+                        cat in ("mobo", "controller", "psu")
+                        or any(k in low for k in ("fan", "pump", "cpu", "chassis", "sys", "aio", "opt", "cool", "case"))
+                    )
+                    if is_fan_ctrl:
+                        ctrl_name = self._format_fan_label(cat, s_name)
+                        if "(%)" not in ctrl_name:
+                            ctrl_name = f"{ctrl_name} (%)"
+                        node_ctrl_fans.append((ctrl_name, val))
+
+            elif self._is_sensor_type(s_type, "Load") and cat == "gpu":
                 lname = s_name.lower()
                 if any(k in lname for k in ("core", "d3d 3d", "memory")):
                     gpu_loads.append((s_name, val))
 
-        for sub in hw.SubHardware:
-            self._collect_lhm_node(sub, cat, temps, fans, gpu_loads)
+        # Keep active RPM fans; drop permanently-empty 0 RPM headers when active fans exist on the same chip
+        if node_rpm_fans:
+            has_active = any(v > 0.0 for _, v, _ in node_rpm_fans)
+            has_seen = any(mx > 0.0 for _, _, mx in node_rpm_fans)
+            if has_active or has_seen:
+                for fname, val, max_seen in node_rpm_fans:
+                    if val > 0.0 or max_seen > 0.0 or self._is_primary_fan_name(fname):
+                        fans.append((fname, val))
+            elif node_ctrl_fans and any(v > 0.0 for _, v in node_ctrl_fans):
+                fans.extend(node_ctrl_fans)
+            else:
+                for fname, val, _max_seen in node_rpm_fans:
+                    fans.append((fname, val))
+        elif node_ctrl_fans:
+            # Fallback to PWM Control (%) sensors when a motherboard/laptop/controller exposes no RPM tachometer
+            fans.extend(node_ctrl_fans)
+
+        try:
+            sub_list = list(hw.SubHardware)
+        except Exception:
+            sub_list = []
+
+        for sub in sub_list:
+            self._collect_lhm_node(sub, cat, temps, fans, gpu_loads, diag)
+
+    def _collect_wmi_fallback(
+        self,
+        temps: Dict[str, List[Tuple[str, float]]],
+        fans: List[Tuple[str, float]],
+    ) -> Optional[str]:
+        """
+        Query WMI namespaces (root\\LibreHardwareMonitor, root\\OpenHardwareMonitor, root\\CIMV2 Win32_Fan)
+        when direct LHM DLL did not return CPU/motherboard fans.
+        """
+        if self._wmi_searcher_cls is None:
+            return None
+
+        # 1. Try running LibreHardwareMonitor / OpenHardwareMonitor WMI providers
+        for ns, label in (
+            (r"root\LibreHardwareMonitor", "WMI:LHM"),
+            (r"root\OpenHardwareMonitor", "WMI:OHM"),
+        ):
+            if ns in self._wmi_failed_ns:
+                continue
+            try:
+                searcher = self._wmi_searcher_cls(
+                    ns,
+                    "SELECT Name, SensorType, Value, Identifier FROM Sensor "
+                    "WHERE SensorType = 'Fan' OR SensorType = 'Control' OR SensorType = 'Temperature'",
+                )
+                results = list(searcher.Get())
+            except Exception:
+                self._wmi_failed_ns.add(ns)
+                continue
+
+            if not results:
+                continue
+
+            wmi_rpm: List[Tuple[str, float]] = []
+            wmi_ctrl: List[Tuple[str, float]] = []
+            need_cpu_temp = len(temps["cpu"]) == 0
+            need_mobo_temp = len(temps["mobo"]) == 0
+
+            for obj in results:
+                try:
+                    s_type = str(obj["SensorType"] or "")
+                    s_name = str(obj["Name"] or "").strip()
+                    ident = str(obj["Identifier"] or "").lower()
+                    raw_val = obj["Value"]
+                    if raw_val is None:
+                        continue
+                    val = float(raw_val)
+                    if not math.isfinite(val):
+                        continue
+                except Exception:
+                    continue
+
+                is_gpu = any(k in ident for k in ("nvidia", "amdgpu", "intelgpu", "/gpu"))
+                if s_type == "Fan" and not is_gpu and val >= 0.0:
+                    wmi_rpm.append((s_name or "Fan", val))
+                elif s_type == "Control" and not is_gpu and 0.0 <= val <= 100.0:
+                    cname = s_name if "(%)" in s_name else f"{s_name or 'Fan'} (%)"
+                    wmi_ctrl.append((cname, val))
+                elif s_type == "Temperature" and -20.0 < val < 150.0:
+                    if need_cpu_temp and ("cpu" in ident):
+                        temps["cpu"].append((s_name, val))
+                    elif need_mobo_temp and ("/lpc/" in ident or "mainboard" in ident or "motherboard" in ident):
+                        temps["mobo"].append((s_name, val))
+
+            chosen = [f for f in wmi_rpm if f[1] > 0.0 or self._is_primary_fan_name(f[0])]
+            if not chosen:
+                chosen = wmi_rpm or wmi_ctrl
+            if chosen:
+                fans.extend(chosen)
+                return label
+
+        # 2. Fallback to standard Windows ACPI/SMBIOS Win32_Fan
+        cimv2 = r"root\CIMV2"
+        if cimv2 not in self._wmi_failed_ns:
+            try:
+                searcher = self._wmi_searcher_cls(cimv2, "SELECT Name, DesiredSpeed FROM Win32_Fan")
+                found = False
+                for idx, obj in enumerate(searcher.Get()):
+                    try:
+                        speed = obj["DesiredSpeed"]
+                        name = str(obj["Name"] or f"System Fan #{idx + 1}").strip()
+                        if speed is not None:
+                            val = float(speed)
+                            if math.isfinite(val) and val >= 0.0:
+                                fans.append((name, val))
+                                found = True
+                    except Exception:
+                        continue
+                if found:
+                    return "WMI:Win32_Fan"
+            except Exception:
+                self._wmi_failed_ns.add(cimv2)
+
+        return None
+
+    @staticmethod
+    def _deduplicate_fans(fans: List[Tuple[str, float]]) -> List[Tuple[str, float]]:
+        """Ensure every fan entry has a unique display name so gauge/graph keys never collide."""
+        seen_counts: Dict[str, int] = {}
+        unique: List[Tuple[str, float]] = []
+        for name, val in fans:
+            count = seen_counts.get(name, 0) + 1
+            seen_counts[name] = count
+            if count == 1:
+                unique.append((name, val))
+            else:
+                if "(%)" in name:
+                    base = name.replace("(%)", "").strip()
+                    unique.append((f"{base} #{count} (%)", val))
+                else:
+                    unique.append((f"{name} #{count}", val))
+        return unique
 
     def _run(self) -> None:
         self._init_lhm()
+        self._init_wmi_fallback()
         self._init_nvml()
 
         try:
@@ -711,11 +1016,20 @@ class TelemetryCollector:
         fans: List[Tuple[str, float]] = []
         gpu_loads: List[Tuple[str, float]] = []
         backends: List[str] = []
+        diag: Dict[str, int] = {"mobo_nodes": 0, "mobo_subhw": 0}
 
         if self._lhm_computer is not None:
             backends.append("LibreHardwareMonitorLib.dll")
             for hw in self._lhm_computer.Hardware:
-                self._collect_lhm_node(hw, None, temps, fans, gpu_loads)
+                self._collect_lhm_node(hw, None, temps, fans, gpu_loads, diag)
+
+        # WMI fallback when direct LHM did not detect any CPU/motherboard/system fans
+        has_non_gpu_fan = any("gpu" not in f[0].lower() for f in fans)
+        if not has_non_gpu_fan:
+            wmi_backend = self._collect_wmi_fallback(temps, fans)
+            if wmi_backend:
+                backends.append(wmi_backend)
+                has_non_gpu_fan = any("gpu" not in f[0].lower() for f in fans)
 
         # Fallback / supplement via NVML (NVIDIA GPU)
         if self._nvml_ready:
@@ -744,20 +1058,48 @@ class TelemetryCollector:
                             gpu_loads.append((f"{prefix} VRAM", mem_pct))
 
                     if need_gpu_fan:
-                        try:
-                            fan_pct = pynvml.nvmlDeviceGetFanSpeed(handle)
-                            fans.append((f"{prefix} Fan (%)", float(fan_pct)))
-                        except Exception:
-                            pass
+                        added_nvml_fan = False
+                        if hasattr(pynvml, "nvmlDeviceGetNumFans") and hasattr(pynvml, "nvmlDeviceGetFanSpeed_v2"):
+                            try:
+                                num_fans = int(pynvml.nvmlDeviceGetNumFans(handle))
+                                for fan_idx in range(num_fans):
+                                    fan_pct = pynvml.nvmlDeviceGetFanSpeed_v2(handle, fan_idx)
+                                    fan_label = (
+                                        f"{prefix} Fan #{fan_idx + 1} (%)"
+                                        if num_fans > 1
+                                        else f"{prefix} Fan (%)"
+                                    )
+                                    fans.append((fan_label, float(fan_pct)))
+                                    added_nvml_fan = True
+                            except Exception:
+                                pass
+                        if not added_nvml_fan:
+                            try:
+                                fan_pct = pynvml.nvmlDeviceGetFanSpeed(handle)
+                                fans.append((f"{prefix} Fan (%)", float(fan_pct)))
+                            except Exception:
+                                pass
                 except Exception:
                     continue
+
+        fans = self._deduplicate_fans(fans)
 
         if not backends:
             backends.append("psutil")
 
+        warn_key = self._lhm_warn_key
+        if (
+            not warn_key
+            and self._lhm_computer is not None
+            and not has_non_gpu_fan
+            and diag.get("mobo_nodes", 0) > 0
+            and diag.get("mobo_subhw", 0) == 0
+        ):
+            warn_key = "warn_lhm_driver"
+
         return {
             "backend": " + ".join(backends),
-            "warn_key": self._lhm_warn_key,
+            "warn_key": warn_key,
             "timestamp": datetime.datetime.now().strftime("%H:%M:%S"),
             "cpu_percent": cpu_pct,
             "cpu_freq": cpu_mhz,

@@ -1,13 +1,15 @@
 # External dependencies installed via: pip install -r requirements.txt
-# (Python standard library modules: ctypes, datetime, math, os, subprocess, sys,
-# threading, time, tkinter, typing are already bundled with Python)
+# Python standard library modules already bundled with Python:
+#   ctypes, datetime, math, os, subprocess, sys, threading, time, tkinter, typing
+# Windows / .NET assemblies loaded at runtime via pythonnet:
+#   LibreHardwareMonitorLib.dll (external DLL) and System.Management (built-in .NET WMI fallback)
 
 # CPU, RAM, disk, and network telemetry
 psutil>=5.9.0
 
-# Direct access to LibreHardwareMonitorLib.dll (clr module)
+# Direct access to LibreHardwareMonitorLib.dll and .NET System.Management WMI fallback (clr module)
 pythonnet>=3.0.0
 clr-loader>=0.2.6
 
-# Fallback NVIDIA GPU telemetry (pynvml module)
+# Fallback NVIDIA GPU telemetry and multi-fan speed reporting (pynvml module)
 nvidia-ml-py>=12.535.0

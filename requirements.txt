@@ -7,9 +7,9 @@
 # CPU, RAM, disk, and network telemetry
 psutil>=5.9.0
 
-# Direct access to LibreHardwareMonitorLib.dll and .NET System.Management WMI fallback (clr module)
+# Direct access to LibreHardwareMonitorLib.dll (temps, fans, loads, power) and .NET WMI fallback (clr module)
 pythonnet>=3.0.0
 clr-loader>=0.2.6
 
-# Fallback NVIDIA GPU telemetry and multi-fan speed reporting (pynvml module)
+# Fallback NVIDIA GPU load, temperature, power draw (W), and multi-fan speed reporting (pynvml module)
 nvidia-ml-py>=12.535.0

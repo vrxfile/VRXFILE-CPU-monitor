@@ -40,26 +40,80 @@ APP_VERSION = "1.0.0"
 AUTHOR_NAME = "Rostislav Varzar"
 AUTHOR_EMAILS = "vrxfile@mail.ru, vrxfile1987@gmail.com"
 
-# Strict cockpit palette: black, blue, red, white (+ aviation instrument accents)
-COLORS = {
-    "bg": "#000000",          # Main black background
-    "panel_bg": "#050A14",    # Deep dark-blue panel background
-    "bar_bg": "#0D1A33",      # Scale track background
-    "border": "#0066CC",      # Blue borders
-    "accent": "#0088FF",      # Bright blue accent
-    "accent_dark": "#003D80", # Dark blue (hover / active selection)
-    "text": "#FFFFFF",        # Primary white text
-    "text_dim": "#99CCFF",    # Secondary light-blue text
-    "danger": "#FF2222",      # Red (critical values / warnings)
-    "danger_bg": "#990000",   # Red exit button background
-    "danger_act": "#CC0000",  # Red active button background
-    "bezel_bg": "#08101E",    # Aviation gauge housing
-    "dial_bg": "#03070F",     # Gauge dial face
-    "lcd_bg": "#02050B",      # Digital readout box under the needle
-    "warn": "#FFAA00",        # Amber warning arc on scale
-    "screw": "#1E3A5F",       # Corner mounting screws
-    "led_off": "#16243A",     # Inactive warning indicator LED
+# Dual cockpit themes: Dark (night cockpit) and Light (daylight avionics)
+THEMES: Dict[str, Dict[str, str]] = {
+    "dark": {
+        "bg": "#000000",          # Main black background
+        "panel_bg": "#050A14",    # Deep dark-blue panel background
+        "bar_bg": "#0D1A33",      # Scale track background
+        "border": "#0066CC",      # Blue borders
+        "accent": "#0088FF",      # Bright blue accent
+        "accent_dark": "#003D80", # Dark blue (hover / active selection)
+        "text": "#FFFFFF",        # Primary white text
+        "text_dim": "#99CCFF",    # Secondary light-blue text
+        "on_accent": "#FFFFFF",   # Text rendered on accent/colored buttons & headers
+        "needle_fill": "#FFFFFF", # Normal gauge needle fill
+        "danger": "#FF2222",      # Red (critical values / warnings)
+        "danger_bg": "#990000",   # Red exit button background
+        "danger_act": "#CC0000",  # Red active button background
+        "lang_bg": "#0052A3",     # Blue language button background
+        "lang_act": "#0073E6",    # Blue language button hover/active background
+        "lang_border": "#3399FF", # Blue language button border
+        "about_bg": "#157347",    # Green about button background
+        "about_act": "#198754",   # Green about button hover/active background
+        "about_border": "#28C76F",# Green about button border
+        "graph_bg": "#C85A00",    # Orange graph button background
+        "graph_act": "#E66E00",   # Orange graph button hover/active background
+        "graph_border": "#FF9933",# Orange graph button border
+        "theme_bg": "#1E293B",    # Theme button background
+        "theme_act": "#334155",   # Theme button active background
+        "theme_border": "#60A5FA",# Theme button border
+        "theme_fg": "#F8FAFC",    # Theme button text
+        "bezel_bg": "#08101E",    # Aviation gauge housing
+        "dial_bg": "#03070F",     # Gauge dial face
+        "lcd_bg": "#02050B",      # Digital readout box under the needle
+        "warn": "#FFAA00",        # Amber warning arc on scale
+        "screw": "#1E3A5F",       # Corner mounting screws
+        "led_off": "#16243A",     # Inactive warning indicator LED
+    },
+    "light": {
+        "bg": "#E6ECF5",          # Main daylight cockpit background
+        "panel_bg": "#F8FAFC",    # Clean slate panel background
+        "bar_bg": "#CBD5E1",      # Scale track background
+        "border": "#3B82F6",      # Crisp blue borders
+        "accent": "#0066CC",      # Aviation blue accent
+        "accent_dark": "#1D4ED8", # Active tab / section header blue
+        "text": "#0F172A",        # Primary dark slate text
+        "text_dim": "#475569",    # Secondary slate text
+        "on_accent": "#FFFFFF",   # White text on accent headers & colored buttons
+        "needle_fill": "#0F172A", # High-contrast dark needle on light dial
+        "danger": "#DC2626",      # Red (critical values / warnings)
+        "danger_bg": "#B91C1C",   # Red exit button background
+        "danger_act": "#DC2626",  # Red active button background
+        "lang_bg": "#0369A1",     # Blue language button background
+        "lang_act": "#0284C7",    # Blue language button hover/active background
+        "lang_border": "#38BDF8", # Blue language button border
+        "about_bg": "#15803D",    # Green about button background
+        "about_act": "#16A34A",   # Green about button hover/active background
+        "about_border": "#4ADE80",# Green about button border
+        "graph_bg": "#C2410C",    # Orange graph button background
+        "graph_act": "#EA580C",   # Orange graph button hover/active background
+        "graph_border": "#FB923C",# Orange graph button border
+        "theme_bg": "#FFFFFF",    # Theme button background
+        "theme_act": "#E2E8F0",   # Theme button active background
+        "theme_border": "#0284C7",# Theme button border
+        "theme_fg": "#0F172A",    # Theme button text
+        "bezel_bg": "#FFFFFF",    # Aviation gauge housing
+        "dial_bg": "#F1F5F9",     # Gauge dial face
+        "lcd_bg": "#E2E8F0",      # Digital readout box under the needle
+        "warn": "#D97706",        # Amber warning arc on scale
+        "screw": "#94A3B8",       # Corner mounting screws
+        "led_off": "#CBD5E1",     # Inactive warning indicator LED
+    },
 }
+
+# Active palette dictionary mutated in place when switching between dark and light themes
+COLORS: Dict[str, str] = dict(THEMES["dark"])
 
 # WinAPI constants to block minimizing (including Win+D) and keep the window always on top
 GWL_STYLE = -16
@@ -97,13 +151,23 @@ WINDOW_SIZE_OPTIONS: List[Tuple[int, int]] = [
 ]
 DEFAULT_WINDOW_SIZE: Tuple[int, int] = (1024, 600)
 
-# High-contrast line palette for real-time multi-parameter graph mode
+SCREEN_ORDER: Tuple[str, ...] = ("load", "temp", "fans", "disks", "summary")
+AUTO_SWITCH_OPTIONS_SEC: List[int] = [1, 2, 5, 10, 30, 45, 60, 90, 180, 300]
+DEFAULT_AUTO_SWITCH_SEC: int = 10
+
+# High-contrast line palettes for real-time multi-parameter graph mode
 GRAPH_HISTORY_LEN = 60
 GRAPH_PALETTE: List[str] = [
     "#00B4FF", "#FF4D4D", "#00E676", "#FFB300", "#D580FF", "#FF6EC7",
     "#26F7FD", "#FF7043", "#B2FF59", "#FFE57F", "#40C4FF", "#FF5252",
     "#69F0AE", "#EA80FC", "#FFAB40", "#80D8FF", "#FF80AB", "#CCFF90",
     "#FFD180", "#84FFFF", "#B388FF", "#FF9E80", "#A7FFEB", "#FFFFFF",
+]
+GRAPH_PALETTE_LIGHT: List[str] = [
+    "#0284C7", "#DC2626", "#16A34A", "#D97706", "#9333EA", "#DB2777",
+    "#0891B2", "#EA580C", "#4D7C0F", "#CA8A04", "#2563EB", "#B91C1C",
+    "#059669", "#7E22CE", "#C2410C", "#0369A1", "#BE185D", "#15803D",
+    "#B45309", "#0E7490", "#6D28D9", "#9A3412", "#0F766E", "#1E293B",
 ]
 
 TRANSLATIONS = {
@@ -112,6 +176,9 @@ TRANSLATIONS = {
         "header_title": f"МОНИТОР СИСТЕМЫ v{APP_VERSION}",
         "size_label": "Размер:",
         "refresh_label": "Обновление:",
+        "auto_switch_label": "Авто",
+        "btn_theme_light": "☀ Светлая",
+        "btn_theme_dark": "☾ Тёмная",
         "btn_graph": "График",
         "btn_gauges": "Приборы",
         "btn_lang": "Язык: RU",
@@ -120,14 +187,26 @@ TRANSLATIONS = {
         "tab_load": "1. ЗАГРУЗКА",
         "tab_temp": "2. ТЕМПЕРАТУРЫ",
         "tab_fans": "3. ВЕНТИЛЯТОРЫ",
-        "tab_disks": "4. ЗАНЯТО НА ДИСКАХ",
+        "tab_disks": "4. ДИСКИ",
+        "tab_summary": "5. СВОДКА",
         "sec_load": "ЗАГРУЗКА СИСТЕМЫ (СПИДОМЕТРЫ)",
         "sec_temp": "ТЕМПЕРАТУРЫ ДАТЧИКОВ (ТЕМПЕРАТУРА ТОПЛИВА, °C)",
         "sec_fans": "СКОРОСТЬ ВЕНТИЛЯТОРОВ (ТАХОМЕТРЫ, RPM)",
         "sec_disks": "ЗАНЯТОЕ МЕСТО НА ДИСКАХ (ДАТЧИКИ ТОПЛИВА)",
-        "sec_graph": "ГРАФИК ВСЕХ ПАРАМЕТРОВ (0–100%)",
+        "sec_summary": "СВОДКА СИСТЕМЫ (ИНТЕГРАЛЬНЫЕ ПОКАЗАТЕЛИ)",
+        "sec_graph": "ГРАФИК ПАРАМЕТРОВ (0–100%)",
+        "sec_graph_load": "ГРАФИК: ЗАГРУЗКА СИСТЕМЫ",
+        "sec_graph_temp": "ГРАФИК: ТЕМПЕРАТУРЫ ДАТЧИКОВ (°C)",
+        "sec_graph_fans": "ГРАФИК: СКОРОСТЬ ВЕНТИЛЯТОРОВ",
+        "sec_graph_disks": "ГРАФИК: ЗАНЯТОЕ МЕСТО НА ДИСКАХ (%)",
+        "sec_graph_summary": "ГРАФИК: СВОДКА СИСТЕМЫ",
         "graph_legend": "ЛЕГЕНДА ЦВЕТОВ",
-        "graph_scale_hint": "Шкала 0–100% | 0–120°C | 0–4000 RPM | 0–250/10 МБ/с",
+        "graph_scale_hint": "Шкала 0–100%",
+        "graph_scale_load": "Шкала 0–100% | Диски 0–250 МБ/с | Сеть 0–10 МБ/с",
+        "graph_scale_temp": "Шкала температур: 0–120 °C",
+        "graph_scale_fans": "Шкала 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "Шкала заполнения дисков: 0–100%",
+        "graph_scale_summary": "Шкала 0–100% | Темп 0–120°C | Вент 0–4000 RPM | Мощн 0–600 Вт",
         "cat_cpu": "CPU",
         "cat_mobo": "Мат. плата",
         "cat_ram": "Память",
@@ -143,12 +222,26 @@ TRANSLATIONS = {
         "lbl_net_up": "Сеть: Отдача",
         "lbl_used_of": "Занято из",
         "lbl_disk_used_short": "Занято",
+        "lbl_sum_load": "Индекс загрузки ПК",
+        "lbl_sum_temp": "Средняя температура",
+        "lbl_sum_fan": "Средняя скорость вент.",
+        "lbl_sum_cooling": "Эффективность охлажд.",
+        "lbl_sum_disks": "Занятость всех дисков",
+        "lbl_sum_power": "Общая мощность",
+        "lbl_sum_sensors": "датч.",
+        "lbl_sum_fans_cnt": "вент.",
+        "lbl_sum_est": "Оценка",
+        "lbl_cool_opt": "ОТЛИЧНО",
+        "lbl_cool_good": "НОРМА",
+        "lbl_cool_warn": "СНИЖЕНА",
+        "lbl_cool_low": "НИЗКАЯ",
         "unit_ms": "мс",
         "unit_s": "с",
         "unit_gb": "ГБ",
         "unit_mb_s": "МБ/с",
         "unit_kb_s": "КБ/с",
         "unit_mhz": "МГц",
+        "unit_w": "Вт",
         "no_temp_data": "Датчики температур не найдены.\nПроверьте LibreHardwareMonitorLib.dll\nи запуск от имени администратора.",
         "no_fan_data": "Вентиляторы не найдены.\nПроверьте LibreHardwareMonitorLib.dll\nи запуск от имени администратора.",
         "no_disk_data": "Разделы дисков не найдены.",
@@ -172,6 +265,9 @@ TRANSLATIONS = {
         "header_title": f"SYSTEM MONITOR v{APP_VERSION}",
         "size_label": "Size:",
         "refresh_label": "Refresh:",
+        "auto_switch_label": "Auto",
+        "btn_theme_light": "☀ Light",
+        "btn_theme_dark": "☾ Dark",
         "btn_graph": "Graph",
         "btn_gauges": "Gauges",
         "btn_lang": "Lang: EN",
@@ -180,14 +276,26 @@ TRANSLATIONS = {
         "tab_load": "1. UTILIZATION",
         "tab_temp": "2. TEMPERATURES",
         "tab_fans": "3. FANS",
-        "tab_disks": "4. DISK USED SPACE",
+        "tab_disks": "4. DISKS",
+        "tab_summary": "5. SUMMARY",
         "sec_load": "SYSTEM UTILIZATION (AIRSPEED INDICATORS)",
         "sec_temp": "TEMPERATURE SENSORS (FUEL TEMP GAUGES, °C)",
         "sec_fans": "FAN SPEEDS (TACHOMETERS, RPM)",
         "sec_disks": "DISK USED SPACE (FUEL QUANTITY GAUGES)",
-        "sec_graph": "ALL PARAMETERS TELEMETRY GRAPH (0–100%)",
+        "sec_summary": "SYSTEM SUMMARY (COMPOSITE INDICATORS)",
+        "sec_graph": "TELEMETRY GRAPH (0–100%)",
+        "sec_graph_load": "GRAPH: SYSTEM UTILIZATION",
+        "sec_graph_temp": "GRAPH: TEMPERATURE SENSORS (°C)",
+        "sec_graph_fans": "GRAPH: FAN SPEEDS",
+        "sec_graph_disks": "GRAPH: DISK USED SPACE (%)",
+        "sec_graph_summary": "GRAPH: SYSTEM SUMMARY",
         "graph_legend": "COLOR LEGEND",
-        "graph_scale_hint": "Scale 0–100% | 0–120°C | 0–4000 RPM | 0–250/10 MB/s",
+        "graph_scale_hint": "Scale 0–100%",
+        "graph_scale_load": "Scale 0–100% | Disk 0–250 MB/s | Net 0–10 MB/s",
+        "graph_scale_temp": "Temperature scale: 0–120 °C",
+        "graph_scale_fans": "Scale 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "Disk usage scale: 0–100%",
+        "graph_scale_summary": "Scale 0–100% | Temp 0–120°C | Fan 0–4000 RPM | Power 0–600 W",
         "cat_cpu": "CPU",
         "cat_mobo": "Motherboard",
         "cat_ram": "RAM",
@@ -203,12 +311,26 @@ TRANSLATIONS = {
         "lbl_net_up": "Network Up",
         "lbl_used_of": "Used of",
         "lbl_disk_used_short": "Used",
+        "lbl_sum_load": "Overall PC Load Index",
+        "lbl_sum_temp": "Average Temperature",
+        "lbl_sum_fan": "Average Fan Speed",
+        "lbl_sum_cooling": "Cooling Efficiency",
+        "lbl_sum_disks": "Total Disk Usage",
+        "lbl_sum_power": "Total Power Draw",
+        "lbl_sum_sensors": "sens.",
+        "lbl_sum_fans_cnt": "fans",
+        "lbl_sum_est": "Est.",
+        "lbl_cool_opt": "OPTIMAL",
+        "lbl_cool_good": "GOOD",
+        "lbl_cool_warn": "REDUCED",
+        "lbl_cool_low": "LOW",
         "unit_ms": "ms",
         "unit_s": "s",
         "unit_gb": "GB",
         "unit_mb_s": "MB/s",
         "unit_kb_s": "KB/s",
         "unit_mhz": "MHz",
+        "unit_w": "W",
         "no_temp_data": "No temperature sensors detected.\nCheck LibreHardwareMonitorLib.dll\nand run as Administrator.",
         "no_fan_data": "No fans detected.\nCheck LibreHardwareMonitorLib.dll\nand run as Administrator.",
         "no_disk_data": "No disk partitions detected.",
@@ -357,6 +479,23 @@ def format_window_size(width: int, height: int) -> str:
     return f"{width}×{height}"
 
 
+def format_seconds(sec: int, lang: str) -> str:
+    return f"{sec} {TRANSLATIONS[lang]['unit_s']}"
+
+
+def get_next_screen(current: str) -> str:
+    try:
+        idx = SCREEN_ORDER.index(current)
+    except ValueError:
+        return SCREEN_ORDER[0]
+    return SCREEN_ORDER[(idx + 1) % len(SCREEN_ORDER)]
+
+
+def format_clock_datetime(now: Optional[datetime.datetime] = None) -> str:
+    dt = now if now is not None else datetime.datetime.now()
+    return f"{dt.strftime('%H:%M:%S')}  |  {dt.strftime('%d.%m.%Y')}"
+
+
 def truncate_text(text: str, max_len: int) -> str:
     if max_len < 4:
         return text[:max_len]
@@ -404,9 +543,200 @@ def compute_best_grid(
     return best_result
 
 
-def extract_graph_series(snap: Dict, lang: str) -> List[Tuple[str, str, float, str]]:
+def is_excluded_storage_temp(sensor_name: str) -> bool:
+    """Filter out static SSD/NVMe temperature threshold sensors (Warning / Critical)."""
+    low = (sensor_name or "").lower()
+    return any(k in low for k in ("warning", "critical", "threshold"))
+
+
+def _select_primary_power(readings: List[Tuple[str, float]], keywords: Tuple[str, ...]) -> float:
+    """Select the primary package/total power reading for a hardware category without double-counting."""
+    if not readings:
+        return 0.0
+    preferred = [v for name, v in readings if any(k in name.lower() for k in keywords) and v >= 0.0]
+    if preferred:
+        return max(preferred)
+    valid = [v for _name, v in readings if v >= 0.0]
+    return max(valid) if valid else 0.0
+
+
+def compute_total_power(
+    powers: Dict[str, List[Tuple[str, float]]],
+    cpu_pct: float,
+    gpu_loads: List[Tuple[str, float]],
+) -> Dict[str, object]:
     """
-    Extract all telemetry parameters normalized to 0..100% for the unified multi-line graph.
+    Aggregate total PC power draw (W) from hardware power sensors (PSU, CPU Package, GPU Board,
+    RAM, Motherboard) while avoiding double-counting. Falls back to a load-based estimate when
+    hardware power sensors are unavailable.
+    """
+    psu_list = powers.get("psu", [])
+    if psu_list:
+        psu_total = _select_primary_power(psu_list, ("total", "output", "input", "power"))
+        if psu_total > 10.0:
+            cpu_w = _select_primary_power(powers.get("cpu", []), ("package", "ppt", "total"))
+            gpu_w = _select_primary_power(powers.get("gpu", []), ("package", "board", "total", "power", "core"))
+            return {
+                "total": round(psu_total, 1),
+                "cpu": round(cpu_w, 1),
+                "gpu": round(gpu_w, 1),
+                "source": "PSU",
+            }
+
+    cpu_w = _select_primary_power(powers.get("cpu", []), ("package", "ppt", "total"))
+    gpu_w = _select_primary_power(powers.get("gpu", []), ("package", "board", "total", "power", "core"))
+    ram_w = _select_primary_power(powers.get("ram", []), ("total", "dram", "dimm", "power"))
+    mobo_w = _select_primary_power(powers.get("mobo", []), ("total", "chipset", "system", "power"))
+
+    if cpu_w > 0.0 or gpu_w > 0.0:
+        # Add modest system baseline (drives, fans, VRM/chipset) when only component power is reported
+        baseline_w = 25.0 + ram_w + mobo_w
+        total_w = cpu_w + gpu_w + baseline_w
+        source = "LHM" if cpu_w > 0.0 else "NVML"
+        return {
+            "total": round(total_w, 1),
+            "cpu": round(cpu_w, 1),
+            "gpu": round(gpu_w, 1),
+            "source": source,
+        }
+
+    # Graceful fallback estimate when no hardware power sensor is available
+    gpu_pct = 0.0
+    if gpu_loads:
+        core_vals = [float(v) for name, v in gpu_loads if "core" in name.lower() or "3d" in name.lower()]
+        gpu_pct = core_vals[0] if core_vals else float(gpu_loads[0][1])
+    est_cpu = 12.0 + max(0.0, min(100.0, float(cpu_pct))) * 0.95
+    est_gpu = 10.0 + max(0.0, min(100.0, gpu_pct)) * 1.85 if gpu_loads else 0.0
+    est_total = est_cpu + est_gpu + 25.0
+    return {
+        "total": round(est_total, 1),
+        "cpu": round(est_cpu, 1),
+        "gpu": round(est_gpu, 1),
+        "source": "Est",
+    }
+
+
+def compute_system_summary(snap: Dict) -> Dict[str, object]:
+    """
+    Compute the 6 composite indicators displayed on Screen 5 (Summary):
+    overall PC load index, average temperature, average fan speed, cooling efficiency,
+    total used space across all disks, and total power draw.
+    """
+    cpu_pct = max(0.0, min(100.0, float(snap.get("cpu_percent", 0.0))))
+    ram_pct = max(0.0, min(100.0, float(snap.get("ram_percent", 0.0))))
+
+    gpu_loads = snap.get("gpu_loads", [])
+    has_gpu = len(gpu_loads) > 0
+    gpu_pct = 0.0
+    if has_gpu:
+        core_vals = [float(v) for name, v in gpu_loads if "core" in name.lower() or "3d" in name.lower()]
+        gpu_pct = max(0.0, min(100.0, core_vals[0] if core_vals else float(gpu_loads[0][1])))
+
+    disk_io_mbs = max(0.0, float(snap.get("disk_read_mbs", 0.0))) + max(0.0, float(snap.get("disk_write_mbs", 0.0)))
+    disk_io_pct = min(100.0, (disk_io_mbs / 250.0) * 100.0)
+
+    net_mbs = (max(0.0, float(snap.get("net_down_kbs", 0.0))) + max(0.0, float(snap.get("net_up_kbs", 0.0)))) / 1024.0
+    net_io_pct = min(100.0, (net_mbs / 10.0) * 100.0)
+
+    if has_gpu:
+        load_index = 0.35 * cpu_pct + 0.25 * ram_pct + 0.25 * gpu_pct + 0.10 * disk_io_pct + 0.05 * net_io_pct
+    else:
+        load_index = (0.35 * cpu_pct + 0.25 * ram_pct + 0.10 * disk_io_pct + 0.05 * net_io_pct) / 0.75
+    load_index = max(0.0, min(100.0, load_index))
+
+    # Average temperature across all non-excluded sensors
+    temp_vals: List[float] = []
+    temps = snap.get("temps", {})
+    for cat_key in ("cpu", "mobo", "ram", "gpu", "storage", "other"):
+        for name, val in temps.get(cat_key, []):
+            if cat_key == "storage" and is_excluded_storage_temp(name):
+                continue
+            temp_vals.append(float(val))
+    temp_count = len(temp_vals)
+    avg_temp_c = (sum(temp_vals) / temp_count) if temp_count > 0 else 0.0
+
+    # Average fan speed across all detected fans (RPM preferred, or % if only PWM % fans exist)
+    fans = snap.get("fans", [])
+    rpm_vals: List[float] = []
+    pct_vals: List[float] = []
+    for name, val in fans:
+        if "(%)" in name:
+            pct_vals.append(float(val))
+        else:
+            rpm_vals.append(float(val))
+
+    if rpm_vals:
+        avg_fan_is_pct = False
+        avg_fan_val = sum(rpm_vals) / len(rpm_vals)
+        fan_count = len(rpm_vals)
+        fan_strain_pct = min(100.0, (avg_fan_val / 3200.0) * 100.0)
+    elif pct_vals:
+        avg_fan_is_pct = True
+        avg_fan_val = sum(pct_vals) / len(pct_vals)
+        fan_count = len(pct_vals)
+        fan_strain_pct = min(100.0, avg_fan_val)
+    else:
+        avg_fan_is_pct = False
+        avg_fan_val = 0.0
+        fan_count = 0
+        fan_strain_pct = 0.0
+
+    # Cooling efficiency index (0-100%): higher when temperatures stay low under load with modest fan strain
+    if temp_count > 0:
+        thermal_margin = max(0.0, min(100.0, ((92.0 - avg_temp_c) / 62.0) * 100.0))
+        load_bonus = max(0.0, min(28.0, load_index * 0.28))
+        fan_penalty = max(0.0, min(15.0, fan_strain_pct * 0.15))
+        cooling_eff = max(0.0, min(100.0, thermal_margin + load_bonus - fan_penalty))
+    else:
+        cooling_eff = 0.0
+
+    # Total used space across all mounted disks
+    disks = snap.get("disks", [])
+    total_used_gb = sum(float(d[2]) for d in disks)
+    total_cap_gb = sum(float(d[3]) for d in disks)
+    total_disk_pct = (total_used_gb / total_cap_gb) * 100.0 if total_cap_gb > 0.0 else 0.0
+
+    # Total power draw
+    pwr = snap.get("power")
+    if isinstance(pwr, dict) and "total" in pwr:
+        total_power_w = float(pwr.get("total", 0.0))
+        power_cpu_w = float(pwr.get("cpu", 0.0))
+        power_gpu_w = float(pwr.get("gpu", 0.0))
+        power_source = str(pwr.get("source", "Est"))
+    else:
+        computed_pwr = compute_total_power({}, cpu_pct, gpu_loads)
+        total_power_w = float(computed_pwr["total"])
+        power_cpu_w = float(computed_pwr["cpu"])
+        power_gpu_w = float(computed_pwr["gpu"])
+        power_source = str(computed_pwr["source"])
+
+    return {
+        "load_index_pct": round(load_index, 1),
+        "avg_temp_c": round(avg_temp_c, 1),
+        "temp_count": temp_count,
+        "avg_fan_val": round(avg_fan_val, 1),
+        "avg_fan_is_pct": avg_fan_is_pct,
+        "fan_count": fan_count,
+        "cooling_efficiency_pct": round(cooling_eff, 1),
+        "total_disk_used_pct": round(total_disk_pct, 1),
+        "total_disk_used_gb": round(total_used_gb, 1),
+        "total_disk_total_gb": round(total_cap_gb, 1),
+        "total_power_w": round(total_power_w, 1),
+        "power_cpu_w": round(power_cpu_w, 1),
+        "power_gpu_w": round(power_gpu_w, 1),
+        "power_source": power_source,
+    }
+
+
+def extract_graph_series(
+    snap: Dict,
+    lang: str,
+    screen_key: Optional[str] = None,
+) -> List[Tuple[str, str, float, str]]:
+    """
+    Extract telemetry parameters normalized to 0..100% for the multi-line graph.
+    When `screen_key` ('load', 'temp', 'fans', 'disks', 'summary') is provided,
+    only parameters belonging to that tab are returned.
     Returns a list of (key, label, normalized_pct, display_value).
     """
     t = TRANSLATIONS[lang]
@@ -417,46 +747,72 @@ def extract_graph_series(snap: Dict, lang: str) -> List[Tuple[str, str, float, s
             return 0.0
         return max(0.0, min(100.0, (val / max_val) * 100.0))
 
-    cpu_pct = float(snap.get("cpu_percent", 0.0))
-    items.append(("load:cpu", t["lbl_cpu_total"], norm(cpu_pct, 100.0), f"{cpu_pct:.1f}%"))
+    if screen_key in (None, "load"):
+        cpu_pct = float(snap.get("cpu_percent", 0.0))
+        items.append(("load:cpu", t["lbl_cpu_total"], norm(cpu_pct, 100.0), f"{cpu_pct:.1f}%"))
 
-    ram_pct = float(snap.get("ram_percent", 0.0))
-    items.append(("load:ram", t["lbl_ram_usage"], norm(ram_pct, 100.0), f"{ram_pct:.1f}%"))
+        ram_pct = float(snap.get("ram_percent", 0.0))
+        items.append(("load:ram", t["lbl_ram_usage"], norm(ram_pct, 100.0), f"{ram_pct:.1f}%"))
 
-    for idx, (name, val) in enumerate(snap.get("gpu_loads", [])):
-        v = float(val)
-        items.append((f"load:gpu:{idx}:{name}", name, norm(v, 100.0), f"{v:.1f}%"))
-
-    r_mbs = float(snap.get("disk_read_mbs", 0.0))
-    w_mbs = float(snap.get("disk_write_mbs", 0.0))
-    items.append(("load:disk_r", t["lbl_disk_read"], norm(r_mbs, 250.0), f"{r_mbs:.1f} {t['unit_mb_s']}"))
-    items.append(("load:disk_w", t["lbl_disk_write"], norm(w_mbs, 250.0), f"{w_mbs:.1f} {t['unit_mb_s']}"))
-
-    rx_kbs = float(snap.get("net_down_kbs", 0.0))
-    tx_kbs = float(snap.get("net_up_kbs", 0.0))
-    rx_mbs = rx_kbs / 1024.0
-    tx_mbs = tx_kbs / 1024.0
-    rx_txt = f"{rx_mbs:.1f} {t['unit_mb_s']}" if rx_kbs >= 1024.0 else f"{rx_kbs:.0f} {t['unit_kb_s']}"
-    tx_txt = f"{tx_mbs:.1f} {t['unit_mb_s']}" if tx_kbs >= 1024.0 else f"{tx_kbs:.0f} {t['unit_kb_s']}"
-    items.append(("load:net_rx", t["lbl_net_down"], norm(rx_mbs, 10.0), rx_txt))
-    items.append(("load:net_tx", t["lbl_net_up"], norm(tx_mbs, 10.0), tx_txt))
-
-    temps = snap.get("temps", {})
-    for cat_key in ("cpu", "mobo", "ram", "gpu", "storage", "other"):
-        for idx, (name, val) in enumerate(temps.get(cat_key, [])):
+        for idx, (name, val) in enumerate(snap.get("gpu_loads", [])):
             v = float(val)
-            items.append((f"temp:{cat_key}:{idx}:{name}", name, norm(v, 120.0), f"{v:.1f}°C"))
+            items.append((f"load:gpu:{idx}:{name}", name, norm(v, 100.0), f"{v:.1f}%"))
 
-    for idx, (name, val) in enumerate(snap.get("fans", [])):
-        v = float(val)
-        if "(%)" in name:
-            items.append((f"fan:{idx}:{name}", name, norm(v, 100.0), f"{v:.0f}%"))
+        r_mbs = float(snap.get("disk_read_mbs", 0.0))
+        w_mbs = float(snap.get("disk_write_mbs", 0.0))
+        items.append(("load:disk_r", t["lbl_disk_read"], norm(r_mbs, 250.0), f"{r_mbs:.1f} {t['unit_mb_s']}"))
+        items.append(("load:disk_w", t["lbl_disk_write"], norm(w_mbs, 250.0), f"{w_mbs:.1f} {t['unit_mb_s']}"))
+
+        rx_kbs = float(snap.get("net_down_kbs", 0.0))
+        tx_kbs = float(snap.get("net_up_kbs", 0.0))
+        rx_mbs = rx_kbs / 1024.0
+        tx_mbs = tx_kbs / 1024.0
+        rx_txt = f"{rx_mbs:.1f} {t['unit_mb_s']}" if rx_kbs >= 1024.0 else f"{rx_kbs:.0f} {t['unit_kb_s']}"
+        tx_txt = f"{tx_mbs:.1f} {t['unit_mb_s']}" if tx_kbs >= 1024.0 else f"{tx_kbs:.0f} {t['unit_kb_s']}"
+        items.append(("load:net_rx", t["lbl_net_down"], norm(rx_mbs, 10.0), rx_txt))
+        items.append(("load:net_tx", t["lbl_net_up"], norm(tx_mbs, 10.0), tx_txt))
+
+    if screen_key in (None, "temp"):
+        temps = snap.get("temps", {})
+        for cat_key in ("cpu", "mobo", "ram", "gpu", "storage", "other"):
+            for idx, (name, val) in enumerate(temps.get(cat_key, [])):
+                if cat_key == "storage" and is_excluded_storage_temp(name):
+                    continue
+                v = float(val)
+                items.append((f"temp:{cat_key}:{idx}:{name}", name, norm(v, 120.0), f"{v:.1f}°C"))
+
+    if screen_key in (None, "fans"):
+        for idx, (name, val) in enumerate(snap.get("fans", [])):
+            v = float(val)
+            if "(%)" in name:
+                items.append((f"fan:{idx}:{name}", name, norm(v, 100.0), f"{v:.0f}%"))
+            else:
+                items.append((f"fan:{idx}:{name}", name, norm(v, 4000.0), f"{v:.0f} RPM"))
+
+    if screen_key in (None, "disks"):
+        for dev, used_pct, _used_gb, _total_gb in snap.get("disks", []):
+            v = float(used_pct)
+            items.append((f"disk:{dev}", f"{dev} ({t['lbl_disk_used_short']})", norm(v, 100.0), f"{v:.0f}%"))
+
+    if screen_key in (None, "summary"):
+        summary = compute_system_summary(snap)
+        load_idx = float(summary["load_index_pct"])
+        avg_t = float(summary["avg_temp_c"])
+        avg_f = float(summary["avg_fan_val"])
+        fan_is_pct = bool(summary["avg_fan_is_pct"])
+        cool_eff = float(summary["cooling_efficiency_pct"])
+        disk_pct = float(summary["total_disk_used_pct"])
+        pwr_w = float(summary["total_power_w"])
+
+        items.append(("summary:load", t["lbl_sum_load"], norm(load_idx, 100.0), f"{load_idx:.1f}%"))
+        items.append(("summary:temp", t["lbl_sum_temp"], norm(avg_t, 120.0), f"{avg_t:.1f}°C"))
+        if fan_is_pct:
+            items.append(("summary:fan", t["lbl_sum_fan"], norm(avg_f, 100.0), f"{avg_f:.0f}%"))
         else:
-            items.append((f"fan:{idx}:{name}", name, norm(v, 4000.0), f"{v:.0f} RPM"))
-
-    for dev, used_pct, _used_gb, _total_gb in snap.get("disks", []):
-        v = float(used_pct)
-        items.append((f"disk:{dev}", f"{dev} ({t['lbl_disk_used_short']})", norm(v, 100.0), f"{v:.0f}%"))
+            items.append(("summary:fan", t["lbl_sum_fan"], norm(avg_f, 4000.0), f"{avg_f:.0f} RPM"))
+        items.append(("summary:cooling", t["lbl_sum_cooling"], norm(cool_eff, 100.0), f"{cool_eff:.0f}%"))
+        items.append(("summary:disks", t["lbl_sum_disks"], norm(disk_pct, 100.0), f"{disk_pct:.0f}%"))
+        items.append(("summary:power", t["lbl_sum_power"], norm(pwr_w, 600.0), f"{pwr_w:.0f} {t['unit_w']}"))
 
     return items
 
@@ -512,6 +868,7 @@ class TelemetryCollector:
                 "other": [],
             },
             "fans": [],
+            "power": {"total": 0.0, "cpu": 0.0, "gpu": 0.0, "source": "Est"},
         }
 
     def set_interval_ms(self, ms: int) -> None:
@@ -561,7 +918,7 @@ class TelemetryCollector:
             # Cache native .NET SensorType enum values so comparisons work across pythonnet 2.x/3.x
             sensor_type_enum = getattr(Hardware, "SensorType", None)
             if sensor_type_enum is not None:
-                for member in ("Temperature", "Fan", "Control", "Load"):
+                for member in ("Temperature", "Fan", "Control", "Load", "Power"):
                     val = getattr(sensor_type_enum, member, None)
                     if val is not None:
                         self._lhm_sensor_types[member] = val
@@ -709,6 +1066,7 @@ class TelemetryCollector:
         fans: List[Tuple[str, float]],
         gpu_loads: List[Tuple[str, float]],
         diag: Dict[str, int],
+        powers: Optional[Dict[str, List[Tuple[str, float]]]] = None,
     ) -> None:
         """Recursively update and read sensors of a hardware node and all SubHardware (SuperIO, EC, controllers)."""
         # Do NOT abort on Update() errors: parent Motherboard nodes may throw while SuperIO SubHardware works
@@ -754,6 +1112,8 @@ class TelemetryCollector:
             s_name = str(getattr(sensor, "Name", "")).strip()
 
             if self._is_sensor_type(s_type, "Temperature"):
+                if temp_bucket == "storage" and is_excluded_storage_temp(s_name):
+                    continue
                 if -20.0 < val < 150.0:
                     label = s_name
                     if temp_bucket in ("gpu", "storage") and hw_name:
@@ -790,6 +1150,11 @@ class TelemetryCollector:
                 if any(k in lname for k in ("core", "d3d 3d", "memory")):
                     gpu_loads.append((s_name, val))
 
+            elif powers is not None and self._is_sensor_type(s_type, "Power"):
+                if 0.0 <= val < 3000.0:
+                    pwr_bucket = cat if cat in powers else "other"
+                    powers[pwr_bucket].append((s_name or "Power", val))
+
         # Keep active RPM fans; drop permanently-empty 0 RPM headers when active fans exist on the same chip
         if node_rpm_fans:
             has_active = any(v > 0.0 for _, v, _ in node_rpm_fans)
@@ -813,12 +1178,13 @@ class TelemetryCollector:
             sub_list = []
 
         for sub in sub_list:
-            self._collect_lhm_node(sub, cat, temps, fans, gpu_loads, diag)
+            self._collect_lhm_node(sub, cat, temps, fans, gpu_loads, diag, powers)
 
     def _collect_wmi_fallback(
         self,
         temps: Dict[str, List[Tuple[str, float]]],
         fans: List[Tuple[str, float]],
+        powers: Optional[Dict[str, List[Tuple[str, float]]]] = None,
     ) -> Optional[str]:
         """
         Query WMI namespaces (root\\LibreHardwareMonitor, root\\OpenHardwareMonitor, root\\CIMV2 Win32_Fan)
@@ -838,7 +1204,7 @@ class TelemetryCollector:
                 searcher = self._wmi_searcher_cls(
                     ns,
                     "SELECT Name, SensorType, Value, Identifier FROM Sensor "
-                    "WHERE SensorType = 'Fan' OR SensorType = 'Control' OR SensorType = 'Temperature'",
+                    "WHERE SensorType = 'Fan' OR SensorType = 'Control' OR SensorType = 'Temperature' OR SensorType = 'Power'",
                 )
                 results = list(searcher.Get())
             except Exception:
@@ -852,6 +1218,9 @@ class TelemetryCollector:
             wmi_ctrl: List[Tuple[str, float]] = []
             need_cpu_temp = len(temps["cpu"]) == 0
             need_mobo_temp = len(temps["mobo"]) == 0
+            need_cpu_pwr = powers is not None and len(powers["cpu"]) == 0
+            need_gpu_pwr = powers is not None and len(powers["gpu"]) == 0
+            need_psu_pwr = powers is not None and len(powers["psu"]) == 0
 
             for obj in results:
                 try:
@@ -878,6 +1247,13 @@ class TelemetryCollector:
                         temps["cpu"].append((s_name, val))
                     elif need_mobo_temp and ("/lpc/" in ident or "mainboard" in ident or "motherboard" in ident):
                         temps["mobo"].append((s_name, val))
+                elif s_type == "Power" and powers is not None and 0.0 <= val < 3000.0:
+                    if need_psu_pwr and "/psu/" in ident:
+                        powers["psu"].append((s_name or "PSU Power", val))
+                    elif need_cpu_pwr and "cpu" in ident:
+                        powers["cpu"].append((s_name or "CPU Power", val))
+                    elif need_gpu_pwr and is_gpu:
+                        powers["gpu"].append((s_name or "GPU Power", val))
 
             chosen = [f for f in wmi_rpm if f[1] > 0.0 or self._is_primary_fan_name(f[0])]
             if not chosen:
@@ -1015,18 +1391,26 @@ class TelemetryCollector:
         }
         fans: List[Tuple[str, float]] = []
         gpu_loads: List[Tuple[str, float]] = []
+        powers: Dict[str, List[Tuple[str, float]]] = {
+            "psu": [],
+            "cpu": [],
+            "gpu": [],
+            "ram": [],
+            "mobo": [],
+            "other": [],
+        }
         backends: List[str] = []
         diag: Dict[str, int] = {"mobo_nodes": 0, "mobo_subhw": 0}
 
         if self._lhm_computer is not None:
             backends.append("LibreHardwareMonitorLib.dll")
             for hw in self._lhm_computer.Hardware:
-                self._collect_lhm_node(hw, None, temps, fans, gpu_loads, diag)
+                self._collect_lhm_node(hw, None, temps, fans, gpu_loads, diag, powers)
 
         # WMI fallback when direct LHM did not detect any CPU/motherboard/system fans
         has_non_gpu_fan = any("gpu" not in f[0].lower() for f in fans)
         if not has_non_gpu_fan:
-            wmi_backend = self._collect_wmi_fallback(temps, fans)
+            wmi_backend = self._collect_wmi_fallback(temps, fans, powers)
             if wmi_backend:
                 backends.append(wmi_backend)
                 has_non_gpu_fan = any("gpu" not in f[0].lower() for f in fans)
@@ -1036,7 +1420,8 @@ class TelemetryCollector:
             need_gpu_temp = len(temps["gpu"]) == 0
             need_gpu_load = len(gpu_loads) == 0
             need_gpu_fan = not any("gpu" in f[0].lower() for f in fans)
-            if need_gpu_temp or need_gpu_load or need_gpu_fan:
+            need_gpu_power = len(powers["gpu"]) == 0
+            if need_gpu_temp or need_gpu_load or need_gpu_fan or need_gpu_power:
                 backends.append("NVML")
             for idx in range(self._nvml_count):
                 try:
@@ -1056,6 +1441,14 @@ class TelemetryCollector:
                         if mem_info.total > 0:
                             mem_pct = (mem_info.used / mem_info.total) * 100.0
                             gpu_loads.append((f"{prefix} VRAM", mem_pct))
+
+                    if need_gpu_power and hasattr(pynvml, "nvmlDeviceGetPowerUsage"):
+                        try:
+                            mw_val = pynvml.nvmlDeviceGetPowerUsage(handle)
+                            if mw_val is not None and mw_val > 0:
+                                powers["gpu"].append((f"{prefix} Power", float(mw_val) / 1000.0))
+                        except Exception:
+                            pass
 
                     if need_gpu_fan:
                         added_nvml_fan = False
@@ -1083,6 +1476,7 @@ class TelemetryCollector:
                     continue
 
         fans = self._deduplicate_fans(fans)
+        power_summary = compute_total_power(powers, cpu_pct, gpu_loads)
 
         if not backends:
             backends.append("psutil")
@@ -1114,6 +1508,7 @@ class TelemetryCollector:
             "gpu_loads": gpu_loads,
             "temps": temps,
             "fans": fans,
+            "power": power_summary,
         }
 
 
@@ -1136,6 +1531,7 @@ class AviationGauge(tk.Canvas):
         zones: Optional[List[Tuple[float, float, str]]] = None,
         width: int = 224,
         height: int = 198,
+        dial_header: str = "SPEED",
     ) -> None:
         super().__init__(
             parent,
@@ -1153,6 +1549,7 @@ class AviationGauge(tk.Canvas):
         self._min_val = min_val
         self._max_val = max_val if max_val > min_val else min_val + 1.0
         self._dial_legend = dial_legend
+        self._dial_header = dial_header
         self._minor_per_major = minor_per_major
 
         s = self._scale
@@ -1438,7 +1835,7 @@ class AviationGauge(tk.Canvas):
         # Gauge needle (dynamic polygon)
         self._needle_id = self.create_polygon(
             cx, cy, cx, cy, cx, cy, cx, cy,
-            fill=COLORS["text"],
+            fill=COLORS["needle_fill"],
             outline=COLORS["danger"],
             width=1,
         )
@@ -1447,7 +1844,7 @@ class AviationGauge(tk.Canvas):
         self._hub_id = self.create_oval(
             cx - hub_r, cy - hub_r, cx + hub_r, cy + hub_r,
             fill=COLORS["accent_dark"],
-            outline=COLORS["text"],
+            outline=COLORS["needle_fill"],
             width=1,
         )
 
@@ -1536,7 +1933,7 @@ class AviationGauge(tk.Canvas):
             if s >= 0.55:
                 self.create_text(
                     cx, cy - 17.0 * s,
-                    text="SPEED", fill=COLORS["accent"],
+                    text=self._dial_header or "SPEED", fill=COLORS["accent"],
                     font=("Consolas", self._font_size(6.8, 5), "bold"),
                 )
             self.create_text(
@@ -1576,8 +1973,8 @@ class AviationGauge(tk.Canvas):
         self.itemconfig(self._bezel_id, outline=border_color)
         self.itemconfig(self._lcd_rect_id, outline=border_color)
 
-        needle_fill = COLORS["danger"] if critical else COLORS["text"]
-        needle_outline = COLORS["text"] if critical else COLORS["danger"]
+        needle_fill = COLORS["danger"] if critical else COLORS["needle_fill"]
+        needle_outline = COLORS["needle_fill"] if critical else COLORS["danger"]
         self.itemconfig(self._needle_id, fill=needle_fill, outline=needle_outline)
 
         led_color = COLORS["danger"] if critical else (COLORS["warn"] if warn else COLORS["led_off"])
@@ -1612,16 +2009,29 @@ class ScreenSection(tk.Frame):
         self.header_frame.pack(fill="x", side="top")
         self.header_frame.pack_propagate(False)
 
+        self.clock_label = tk.Label(
+            self.header_frame,
+            text=format_clock_datetime(),
+            bg=COLORS["lcd_bg"],
+            fg=COLORS["text"],
+            font=("Consolas", 9, "bold"),
+            highlightthickness=1,
+            highlightbackground=COLORS["accent"],
+            padx=8,
+            pady=1,
+        )
+        self.clock_label.pack(side="right", padx=(4, 6), pady=2)
+
         self.title_label = tk.Label(
             self.header_frame,
             text=title,
             bg=COLORS["accent_dark"],
-            fg=COLORS["text"],
+            fg=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             anchor="w",
             padx=8,
         )
-        self.title_label.pack(fill="both", expand=True)
+        self.title_label.pack(side="left", fill="both", expand=True)
 
         self.body = tk.Frame(self, bg=COLORS["panel_bg"])
         self.body.pack(fill="both", expand=True, padx=6, pady=6)
@@ -1632,6 +2042,21 @@ class ScreenSection(tk.Frame):
 
     def set_title(self, text: str) -> None:
         self.title_label.config(text=text)
+
+    def set_clock_text(self, text: str) -> None:
+        self.clock_label.config(text=text)
+
+    def apply_theme(self) -> None:
+        self.config(bg=COLORS["panel_bg"], highlightbackground=COLORS["border"])
+        self.header_frame.config(bg=COLORS["accent_dark"])
+        self.title_label.config(bg=COLORS["accent_dark"], fg=COLORS["on_accent"])
+        self.clock_label.config(
+            bg=COLORS["lcd_bg"],
+            fg=COLORS["text"],
+            highlightbackground=COLORS["accent"],
+        )
+        self.body.config(bg=COLORS["panel_bg"])
+        self.inner.config(bg=COLORS["panel_bg"])
 
     def get_body_size(
         self,
@@ -1667,18 +2092,31 @@ class GraphSection(tk.Frame):
             self.header_frame,
             text=title,
             bg=COLORS["accent_dark"],
-            fg=COLORS["text"],
+            fg=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             anchor="w",
             padx=8,
         )
         self.title_label.pack(side="left", fill="y")
 
+        self.clock_label = tk.Label(
+            self.header_frame,
+            text=format_clock_datetime(),
+            bg=COLORS["lcd_bg"],
+            fg=COLORS["text"],
+            font=("Consolas", 9, "bold"),
+            highlightthickness=1,
+            highlightbackground=COLORS["accent"],
+            padx=8,
+            pady=1,
+        )
+        self.clock_label.pack(side="right", padx=(4, 6), pady=2)
+
         self.hint_label = tk.Label(
             self.header_frame,
             text=scale_hint,
             bg=COLORS["accent_dark"],
-            fg=COLORS["text_dim"],
+            fg="#DBEAFE",
             font=("Consolas", 8),
             anchor="e",
             padx=8,
@@ -1704,12 +2142,29 @@ class GraphSection(tk.Frame):
         self.hint_label.config(text=scale_hint)
         self._legend_title = legend_title
 
+    def set_clock_text(self, text: str) -> None:
+        self.clock_label.config(text=text)
+
+    def apply_theme(self) -> None:
+        self.config(bg=COLORS["panel_bg"], highlightbackground=COLORS["border"])
+        self.header_frame.config(bg=COLORS["accent_dark"])
+        self.title_label.config(bg=COLORS["accent_dark"], fg=COLORS["on_accent"])
+        self.hint_label.config(bg=COLORS["accent_dark"], fg="#DBEAFE")
+        self.clock_label.config(
+            bg=COLORS["lcd_bg"],
+            fg=COLORS["text"],
+            highlightbackground=COLORS["accent"],
+        )
+        self.body.config(bg=COLORS["panel_bg"])
+        self.canvas.config(bg=COLORS["dial_bg"], highlightbackground=COLORS["border"])
+
     def render(
         self,
         series_meta: List[Tuple[str, str, str, str]],
         history: Dict[str, List[float]],
         width: int,
         height: int,
+        y_labels: Optional[List[str]] = None,
     ) -> None:
         """
         Render the multi-series rolling line graph on the left and the color legend on the right.
@@ -1727,7 +2182,7 @@ class GraphSection(tk.Frame):
         legend_w = min(int(w * 0.44), max(190, legend_cols * (155 if w < 860 else 175)))
         chart_right = max(140, w - legend_w - 8)
 
-        pad_l = 36
+        pad_l = 40
         pad_r = 10
         pad_t = 14
         pad_b = 22
@@ -1746,14 +2201,15 @@ class GraphSection(tk.Frame):
             width=1,
         )
 
-        # Horizontal grid lines (0%, 25%, 50%, 75%, 100%)
-        for pct in (0, 25, 50, 75, 100):
+        # Horizontal grid lines (5 ticks from 0% to 100%)
+        ticks = y_labels if (y_labels and len(y_labels) == 5) else ["0%", "25%", "50%", "75%", "100%"]
+        for idx, pct in enumerate((0, 25, 50, 75, 100)):
             y = plot_b - (pct / 100.0) * plot_h
             if 0 < pct < 100:
                 c.create_line(plot_l + 1, y, plot_r - 1, y, fill=COLORS["bar_bg"], width=1)
             c.create_text(
                 plot_l - 6, y,
-                text=f"{pct}%",
+                text=ticks[idx],
                 fill=COLORS["text_dim"],
                 font=("Consolas", 7),
                 anchor="e",
@@ -1819,7 +2275,7 @@ class GraphSection(tk.Frame):
         c.create_text(
             leg_l + 6, leg_t + 10,
             text=self._legend_title,
-            fill=COLORS["text"],
+            fill=COLORS["on_accent"],
             font=("Segoe UI", 8, "bold"),
             anchor="w",
         )
@@ -1869,13 +2325,19 @@ class SystemMonitorApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.lang = "ru"
+        self.theme = "dark"
+        COLORS.update(THEMES[self.theme])
         self.refresh_ms = 1000
         self.win_width, self.win_height = DEFAULT_WINDOW_SIZE
         self.active_screen = "load"
         self.graph_mode = False
+        self.auto_switch = False
+        self.auto_switch_sec = DEFAULT_AUTO_SWITCH_SEC
         self._closing = False
         self._after_id: Optional[str] = None
         self._pin_after_id: Optional[str] = None
+        self._auto_after_id: Optional[str] = None
+        self._clock_after_id: Optional[str] = None
         self._about_win: Optional[tk.Toplevel] = None
         self._hwnd: int = 0
         self._last_desktop_fg_hwnd: int = 0
@@ -1888,6 +2350,8 @@ class SystemMonitorApp:
         self._fan_gauges: Dict[str, AviationGauge] = {}
         self._disk_signature: Optional[Tuple] = None
         self._disk_gauges: Dict[str, AviationGauge] = {}
+        self._summary_signature: Optional[Tuple] = None
+        self._summary_gauges: Dict[str, AviationGauge] = {}
 
         self._graph_history: Dict[str, List[float]] = {}
         self._graph_colors: Dict[str, str] = {}
@@ -1902,13 +2366,17 @@ class SystemMonitorApp:
         self._build_nav_bar()
         self._build_main_area()
         self._build_status_bar()
+        self._update_header_compact_mode()
 
         self.root.bind("1", lambda _e: self.switch_screen("load"))
         self.root.bind("2", lambda _e: self.switch_screen("temp"))
         self.root.bind("3", lambda _e: self.switch_screen("fans"))
         self.root.bind("4", lambda _e: self.switch_screen("disks"))
+        self.root.bind("5", lambda _e: self.switch_screen("summary"))
         self.root.bind("g", lambda _e: self.toggle_graph_mode())
         self.root.bind("G", lambda _e: self.toggle_graph_mode())
+        self.root.bind("t", lambda _e: self.toggle_theme())
+        self.root.bind("T", lambda _e: self.toggle_theme())
 
         self.collector = TelemetryCollector()
         self.collector.set_interval_ms(self.refresh_ms)
@@ -1916,6 +2384,7 @@ class SystemMonitorApp:
 
         self.root.protocol("WM_DELETE_WINDOW", self.on_exit)
         self._schedule_refresh()
+        self._schedule_clock()
         self._schedule_pin_guard()
 
     def _setup_winapi(self) -> None:
@@ -2155,6 +2624,12 @@ class SystemMonitorApp:
         self._enforce_topmost_and_restore()
         self._pin_after_id = self.root.after(150, self._schedule_pin_guard)
 
+    def _get_theme_btn_text(self) -> str:
+        t = TRANSLATIONS[self.lang]
+        if self.win_width <= 860:
+            return "☀" if self.theme == "dark" else "☾"
+        return t["btn_theme_light"] if self.theme == "dark" else t["btn_theme_dark"]
+
     def _build_header(self) -> None:
         header = tk.Frame(
             self.root,
@@ -2165,6 +2640,7 @@ class SystemMonitorApp:
         )
         header.pack(fill="x", side="top", padx=6, pady=(6, 4))
         header.pack_propagate(False)
+        self.header_frame = header
 
         self.lbl_app_title = tk.Label(
             header,
@@ -2178,82 +2654,102 @@ class SystemMonitorApp:
 
         controls = tk.Frame(header, bg=COLORS["bg"])
         controls.pack(side="right", padx=8, pady=6)
+        self.controls_frame = controls
 
         self.btn_exit = tk.Button(
             controls,
             text=TRANSLATIONS[self.lang]["btn_exit"],
             command=self.on_exit,
             bg=COLORS["danger_bg"],
-            fg=COLORS["text"],
+            fg=COLORS["on_accent"],
             activebackground=COLORS["danger_act"],
-            activeforeground=COLORS["text"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             bd=0,
             highlightthickness=1,
             highlightbackground=COLORS["danger"],
-            padx=12,
+            padx=10,
             pady=3,
             cursor="hand2",
         )
-        self.btn_exit.pack(side="right", padx=(6, 0))
+        self.btn_exit.pack(side="right", padx=(4, 0))
 
         self.btn_about = tk.Button(
             controls,
             text=TRANSLATIONS[self.lang]["btn_about"],
             command=self.open_about,
-            bg=COLORS["panel_bg"],
-            fg=COLORS["text"],
-            activebackground=COLORS["accent_dark"],
-            activeforeground=COLORS["text"],
+            bg=COLORS["about_bg"],
+            fg=COLORS["on_accent"],
+            activebackground=COLORS["about_act"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             bd=0,
             highlightthickness=1,
-            highlightbackground=COLORS["border"],
-            padx=12,
+            highlightbackground=COLORS["about_border"],
+            padx=10,
             pady=3,
             cursor="hand2",
         )
-        self.btn_about.pack(side="right", padx=4)
+        self.btn_about.pack(side="right", padx=3)
 
         self.btn_lang = tk.Button(
             controls,
             text=TRANSLATIONS[self.lang]["btn_lang"],
             command=self.toggle_language,
-            bg=COLORS["panel_bg"],
-            fg=COLORS["text"],
-            activebackground=COLORS["accent_dark"],
-            activeforeground=COLORS["text"],
+            bg=COLORS["lang_bg"],
+            fg=COLORS["on_accent"],
+            activebackground=COLORS["lang_act"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             bd=0,
             highlightthickness=1,
-            highlightbackground=COLORS["border"],
-            padx=10,
+            highlightbackground=COLORS["lang_border"],
+            padx=8,
             pady=3,
             cursor="hand2",
         )
-        self.btn_lang.pack(side="right", padx=4)
+        self.btn_lang.pack(side="right", padx=3)
+
+        self.btn_theme = tk.Button(
+            controls,
+            text=self._get_theme_btn_text(),
+            command=self.toggle_theme,
+            bg=COLORS["theme_bg"],
+            fg=COLORS["theme_fg"],
+            activebackground=COLORS["theme_act"],
+            activeforeground=COLORS["theme_fg"],
+            font=("Segoe UI", 9, "bold"),
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=COLORS["theme_border"],
+            padx=8,
+            pady=3,
+            cursor="hand2",
+        )
+        self.btn_theme.pack(side="right", padx=3)
 
         self.btn_graph = tk.Button(
             controls,
             text=TRANSLATIONS[self.lang]["btn_graph"],
             command=self.toggle_graph_mode,
-            bg=COLORS["panel_bg"],
-            fg=COLORS["text"],
-            activebackground=COLORS["accent_dark"],
-            activeforeground=COLORS["text"],
+            bg=COLORS["graph_bg"],
+            fg=COLORS["on_accent"],
+            activebackground=COLORS["graph_act"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             bd=0,
             highlightthickness=1,
-            highlightbackground=COLORS["border"],
-            padx=10,
+            highlightbackground=COLORS["graph_border"],
+            padx=8,
             pady=3,
             cursor="hand2",
         )
-        self.btn_graph.pack(side="right", padx=4)
+        self.btn_graph.pack(side="right", padx=3)
 
         self.refresh_btn = tk.Menubutton(
             controls,
@@ -2261,28 +2757,28 @@ class SystemMonitorApp:
             bg=COLORS["panel_bg"],
             fg=COLORS["text"],
             activebackground=COLORS["accent_dark"],
-            activeforeground=COLORS["text"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             bd=0,
             highlightthickness=1,
             highlightbackground=COLORS["border"],
-            padx=10,
+            padx=8,
             pady=4,
             cursor="hand2",
         )
         self.refresh_menu = tk.Menu(
             self.refresh_btn,
             tearoff=0,
-            bg=COLORS["bg"],
+            bg=COLORS["panel_bg"],
             fg=COLORS["text"],
             activebackground=COLORS["accent"],
-            activeforeground=COLORS["text"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9),
         )
         self.refresh_btn.config(menu=self.refresh_menu)
         self._populate_refresh_menu()
-        self.refresh_btn.pack(side="right", padx=(4, 10))
+        self.refresh_btn.pack(side="right", padx=(4, 8))
 
         self.lbl_refresh = tk.Label(
             controls,
@@ -2299,7 +2795,7 @@ class SystemMonitorApp:
             bg=COLORS["panel_bg"],
             fg=COLORS["text"],
             activebackground=COLORS["accent_dark"],
-            activeforeground=COLORS["text"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             bd=0,
@@ -2312,15 +2808,15 @@ class SystemMonitorApp:
         self.size_menu = tk.Menu(
             self.size_btn,
             tearoff=0,
-            bg=COLORS["bg"],
+            bg=COLORS["panel_bg"],
             fg=COLORS["text"],
             activebackground=COLORS["accent"],
-            activeforeground=COLORS["text"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9),
         )
         self.size_btn.config(menu=self.size_menu)
         self._populate_size_menu()
-        self.size_btn.pack(side="right", padx=(4, 10))
+        self.size_btn.pack(side="right", padx=(4, 8))
 
         self.lbl_size = tk.Label(
             controls,
@@ -2353,9 +2849,10 @@ class SystemMonitorApp:
         self.size_btn.config(text=f"{format_window_size(self.win_width, self.win_height)} ▼")
 
     def _update_header_compact_mode(self) -> None:
-        """Adapt header layout for narrow windows (800x480) so all controls fit without clipping."""
+        """Adapt header and nav bar fonts for narrow windows (800x480) so all controls fit cleanly."""
         compact = self.win_width <= 860
-        self.lbl_app_title.config(font=("Segoe UI", 10 if compact else 12, "bold"))
+        self.lbl_app_title.config(font=("Segoe UI", 9 if compact else 11, "bold"))
+        self.btn_theme.config(text=self._get_theme_btn_text())
         if compact:
             self.lbl_refresh.pack_forget()
             self.lbl_size.pack_forget()
@@ -2364,30 +2861,104 @@ class SystemMonitorApp:
                 self.lbl_refresh.pack(side="right", padx=(0, 4), after=self.refresh_btn)
             if not self.lbl_size.winfo_manager():
                 self.lbl_size.pack(side="right", padx=(0, 4), after=self.size_btn)
+        tab_font = ("Segoe UI", 8 if compact else 9, "bold")
+        for btn in self._nav_buttons.values():
+            btn.config(font=tab_font)
 
     def _build_nav_bar(self) -> None:
-        """Navigation bar for switching between the 4 instrument screens."""
+        """Navigation bar with the 5 instrument screen tabs plus auto-switch toggle and interval ComboBox."""
         nav = tk.Frame(self.root, bg=COLORS["bg"], height=34)
         nav.pack(fill="x", side="top", padx=6, pady=(0, 4))
         nav.pack_propagate(False)
+        self.nav_frame = nav
 
         t = TRANSLATIONS[self.lang]
+
+        # Right-side auto-switch toggle + interval dropdown (ComboBox)
+        auto_box = tk.Frame(
+            nav,
+            bg=COLORS["panel_bg"],
+            highlightbackground=COLORS["border"],
+            highlightthickness=1,
+        )
+        auto_box.pack(side="right", fill="y", padx=(6, 0))
+        self.auto_box = auto_box
+
+        self.auto_toggle_canvas = tk.Canvas(
+            auto_box,
+            width=32,
+            height=16,
+            bg=COLORS["panel_bg"],
+            highlightthickness=0,
+            bd=0,
+            cursor="hand2",
+        )
+        self.auto_toggle_canvas.pack(side="left", padx=(6, 4), pady=7)
+        self.auto_toggle_canvas.bind("<Button-1>", lambda _e: self.toggle_auto_switch())
+
+        self.lbl_auto_switch = tk.Label(
+            auto_box,
+            text=t["auto_switch_label"],
+            bg=COLORS["panel_bg"],
+            fg=COLORS["text_dim"],
+            font=("Segoe UI", 9, "bold"),
+            cursor="hand2",
+        )
+        self.lbl_auto_switch.pack(side="left", padx=(0, 6))
+        self.lbl_auto_switch.bind("<Button-1>", lambda _e: self.toggle_auto_switch())
+
+        self.auto_interval_btn = tk.Menubutton(
+            auto_box,
+            text=f"{format_seconds(self.auto_switch_sec, self.lang)} ▼",
+            bg=COLORS["bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["accent_dark"],
+            activeforeground=COLORS["on_accent"],
+            font=("Consolas", 9, "bold"),
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=COLORS["border"],
+            padx=6,
+            pady=2,
+            cursor="hand2",
+        )
+        self.auto_interval_menu = tk.Menu(
+            self.auto_interval_btn,
+            tearoff=0,
+            bg=COLORS["panel_bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["accent"],
+            activeforeground=COLORS["on_accent"],
+            font=("Consolas", 9),
+        )
+        self.auto_interval_btn.config(menu=self.auto_interval_menu)
+        self._populate_auto_interval_menu()
+        self.auto_interval_btn.pack(side="left", padx=(0, 6), pady=4)
+        self._draw_auto_toggle()
+
+        # Left-side 5 equal-width screen tabs
+        tabs_frame = tk.Frame(nav, bg=COLORS["bg"])
+        tabs_frame.pack(side="left", fill="both", expand=True)
+        self.tabs_frame = tabs_frame
+
         tabs = [
             ("load", t["tab_load"]),
             ("temp", t["tab_temp"]),
             ("fans", t["tab_fans"]),
             ("disks", t["tab_disks"]),
+            ("summary", t["tab_summary"]),
         ]
         for idx, (key, label) in enumerate(tabs):
-            nav.grid_columnconfigure(idx, weight=1, uniform="nav")
+            tabs_frame.grid_columnconfigure(idx, weight=1, uniform="nav")
             btn = tk.Button(
-                nav,
+                tabs_frame,
                 text=label,
                 command=lambda k=key: self.switch_screen(k),
                 bg=COLORS["panel_bg"],
                 fg=COLORS["text_dim"],
                 activebackground=COLORS["accent"],
-                activeforeground=COLORS["text"],
+                activeforeground=COLORS["on_accent"],
                 font=("Segoe UI", 9, "bold"),
                 relief="flat",
                 bd=0,
@@ -2395,12 +2966,92 @@ class SystemMonitorApp:
                 highlightbackground=COLORS["border"],
                 cursor="hand2",
             )
-            pad_l = 0 if idx == 0 else 3
-            pad_r = 0 if idx == len(tabs) - 1 else 3
+            pad_l = 0 if idx == 0 else 2
+            pad_r = 0 if idx == len(tabs) - 1 else 2
             btn.grid(row=0, column=idx, sticky="nsew", padx=(pad_l, pad_r))
             self._nav_buttons[key] = btn
 
-        nav.grid_rowconfigure(0, weight=1)
+        tabs_frame.grid_rowconfigure(0, weight=1)
+
+    def _draw_auto_toggle(self) -> None:
+        c = self.auto_toggle_canvas
+        c.config(bg=COLORS["panel_bg"])
+        c.delete("all")
+        if self.auto_switch:
+            c.create_rectangle(
+                1, 1, 31, 15,
+                fill=COLORS["about_bg"],
+                outline=COLORS["about_border"],
+                width=1,
+            )
+            c.create_rectangle(
+                17, 3, 29, 13,
+                fill=COLORS["on_accent"],
+                outline="",
+            )
+            self.lbl_auto_switch.config(fg=COLORS["about_bg"] if self.theme == "light" else COLORS["about_border"])
+        else:
+            c.create_rectangle(
+                1, 1, 31, 15,
+                fill=COLORS["bar_bg"],
+                outline=COLORS["border"],
+                width=1,
+            )
+            c.create_rectangle(
+                3, 3, 15, 13,
+                fill=COLORS["text_dim"],
+                outline="",
+            )
+            self.lbl_auto_switch.config(fg=COLORS["text_dim"])
+
+    def _populate_auto_interval_menu(self) -> None:
+        self.auto_interval_menu.delete(0, "end")
+        for sec in AUTO_SWITCH_OPTIONS_SEC:
+            lbl = format_seconds(sec, self.lang)
+            self.auto_interval_menu.add_command(
+                label=lbl,
+                command=lambda val=sec: self.on_change_auto_interval(val),
+            )
+        self.auto_interval_btn.config(text=f"{format_seconds(self.auto_switch_sec, self.lang)} ▼")
+
+    def _cancel_auto_switch_timer(self) -> None:
+        if self._auto_after_id is not None:
+            try:
+                self.root.after_cancel(self._auto_after_id)
+            except Exception:
+                pass
+            self._auto_after_id = None
+
+    def _schedule_auto_switch(self) -> None:
+        self._cancel_auto_switch_timer()
+        if self._closing or not self.auto_switch:
+            return
+        self._auto_after_id = self.root.after(
+            self.auto_switch_sec * 1000,
+            self._on_auto_switch_tick,
+        )
+
+    def _on_auto_switch_tick(self) -> None:
+        self._auto_after_id = None
+        if self._closing or not self.auto_switch:
+            return
+        next_key = get_next_screen(self.active_screen)
+        self.switch_screen(next_key, from_auto=True)
+        self._schedule_auto_switch()
+
+    def toggle_auto_switch(self) -> None:
+        self.auto_switch = not self.auto_switch
+        self._draw_auto_toggle()
+        if self.auto_switch:
+            self._schedule_auto_switch()
+        else:
+            self._cancel_auto_switch_timer()
+
+    def on_change_auto_interval(self, sec: int) -> None:
+        self.auto_switch_sec = sec
+        self.auto_interval_btn.config(text=f"{format_seconds(sec, self.lang)} ▼")
+        if self.auto_switch:
+            self._schedule_auto_switch()
 
     def _build_main_area(self) -> None:
         self.main_container = tk.Frame(self.root, bg=COLORS["bg"])
@@ -2411,6 +3062,7 @@ class SystemMonitorApp:
         self.sec_temp = ScreenSection(self.main_container, t["sec_temp"])
         self.sec_fans = ScreenSection(self.main_container, t["sec_fans"])
         self.sec_disks = ScreenSection(self.main_container, t["sec_disks"])
+        self.sec_summary = ScreenSection(self.main_container, t["sec_summary"])
         self.sec_graph = GraphSection(
             self.main_container,
             t["sec_graph"],
@@ -2423,26 +3075,36 @@ class SystemMonitorApp:
             "temp": self.sec_temp,
             "fans": self.sec_fans,
             "disks": self.sec_disks,
+            "summary": self.sec_summary,
         }
         self.switch_screen(self.active_screen)
+
+    def _get_graph_titles(self) -> Tuple[str, str, str]:
+        t = TRANSLATIONS[self.lang]
+        title_key = f"sec_graph_{self.active_screen}"
+        scale_key = f"graph_scale_{self.active_screen}"
+        return (
+            t.get(title_key, t["sec_graph"]),
+            t.get(scale_key, t["graph_scale_hint"]),
+            t["graph_legend"],
+        )
 
     def _update_view_visibility(self) -> None:
         t = TRANSLATIONS[self.lang]
         if self.graph_mode:
             for sec in self._screens.values():
                 sec.pack_forget()
+            g_title, g_scale, g_legend = self._get_graph_titles()
+            self.sec_graph.set_titles(g_title, g_scale, g_legend)
             self.sec_graph.pack(fill="both", expand=True)
             self.btn_graph.config(
                 text=t["btn_gauges"],
-                bg=COLORS["accent_dark"],
-                highlightbackground=COLORS["accent"],
+                bg=COLORS["graph_act"],
+                fg=COLORS["on_accent"],
+                activebackground=COLORS["graph_act"],
+                activeforeground=COLORS["on_accent"],
+                highlightbackground=COLORS["graph_border"],
             )
-            for btn in self._nav_buttons.values():
-                btn.config(
-                    bg=COLORS["panel_bg"],
-                    fg=COLORS["text_dim"],
-                    highlightbackground=COLORS["border"],
-                )
         else:
             self.sec_graph.pack_forget()
             for key, sec in self._screens.items():
@@ -2452,22 +3114,31 @@ class SystemMonitorApp:
                     sec.pack_forget()
             self.btn_graph.config(
                 text=t["btn_graph"],
-                bg=COLORS["panel_bg"],
-                highlightbackground=COLORS["border"],
+                bg=COLORS["graph_bg"],
+                fg=COLORS["on_accent"],
+                activebackground=COLORS["graph_act"],
+                activeforeground=COLORS["on_accent"],
+                highlightbackground=COLORS["graph_border"],
             )
-            for key, btn in self._nav_buttons.items():
-                if key == self.active_screen:
-                    btn.config(
-                        bg=COLORS["accent_dark"],
-                        fg=COLORS["text"],
-                        highlightbackground=COLORS["accent"],
-                    )
-                else:
-                    btn.config(
-                        bg=COLORS["panel_bg"],
-                        fg=COLORS["text_dim"],
-                        highlightbackground=COLORS["border"],
-                    )
+
+        # Keep the selected tab highlighted in both Gauge mode and Graph mode
+        for key, btn in self._nav_buttons.items():
+            if key == self.active_screen:
+                btn.config(
+                    bg=COLORS["accent_dark"],
+                    fg=COLORS["on_accent"],
+                    activebackground=COLORS["accent"],
+                    activeforeground=COLORS["on_accent"],
+                    highlightbackground=COLORS["accent"],
+                )
+            else:
+                btn.config(
+                    bg=COLORS["panel_bg"],
+                    fg=COLORS["text_dim"],
+                    activebackground=COLORS["accent"],
+                    activeforeground=COLORS["on_accent"],
+                    highlightbackground=COLORS["border"],
+                )
 
     def toggle_graph_mode(self) -> None:
         self.graph_mode = not self.graph_mode
@@ -2475,12 +3146,15 @@ class SystemMonitorApp:
         if self.graph_mode:
             self._render_graph()
 
-    def switch_screen(self, screen_key: str) -> None:
+    def switch_screen(self, screen_key: str, from_auto: bool = False) -> None:
         if screen_key not in self._screens:
             return
         self.active_screen = screen_key
-        self.graph_mode = False
         self._update_view_visibility()
+        if self.graph_mode:
+            self._render_graph()
+        if self.auto_switch and not from_auto:
+            self._schedule_auto_switch()
 
     def _build_status_bar(self) -> None:
         bar = tk.Frame(
@@ -2492,6 +3166,7 @@ class SystemMonitorApp:
         )
         bar.pack(fill="x", side="bottom", padx=6, pady=(4, 6))
         bar.pack_propagate(False)
+        self.status_bar = bar
 
         self.lbl_status_left = tk.Label(
             bar,
@@ -2537,7 +3212,116 @@ class SystemMonitorApp:
         self._temp_signature = None
         self._fan_signature = None
         self._disk_signature = None
+        self._summary_signature = None
         self._update_ui()
+
+    def toggle_theme(self) -> None:
+        self.theme = "light" if self.theme == "dark" else "dark"
+        COLORS.update(THEMES[self.theme])
+        self.apply_theme()
+
+    def apply_theme(self) -> None:
+        """Apply the active dark or light theme palette across all containers, controls, gauges, and graphs."""
+        self.root.configure(bg=COLORS["bg"])
+
+        # Header & controls
+        self.header_frame.config(bg=COLORS["bg"], highlightbackground=COLORS["border"])
+        self.lbl_app_title.config(bg=COLORS["bg"], fg=COLORS["accent"])
+        self.controls_frame.config(bg=COLORS["bg"])
+        self.lbl_size.config(bg=COLORS["bg"], fg=COLORS["text_dim"])
+        self.lbl_refresh.config(bg=COLORS["bg"], fg=COLORS["text_dim"])
+
+        for mb, menu in (
+            (self.size_btn, self.size_menu),
+            (self.refresh_btn, self.refresh_menu),
+        ):
+            mb.config(
+                bg=COLORS["panel_bg"],
+                fg=COLORS["text"],
+                activebackground=COLORS["accent_dark"],
+                activeforeground=COLORS["on_accent"],
+                highlightbackground=COLORS["border"],
+            )
+            menu.config(
+                bg=COLORS["panel_bg"],
+                fg=COLORS["text"],
+                activebackground=COLORS["accent"],
+                activeforeground=COLORS["on_accent"],
+            )
+
+        self.btn_theme.config(
+            text=self._get_theme_btn_text(),
+            bg=COLORS["theme_bg"],
+            fg=COLORS["theme_fg"],
+            activebackground=COLORS["theme_act"],
+            activeforeground=COLORS["theme_fg"],
+            highlightbackground=COLORS["theme_border"],
+        )
+        self.btn_lang.config(
+            bg=COLORS["lang_bg"],
+            fg=COLORS["on_accent"],
+            activebackground=COLORS["lang_act"],
+            activeforeground=COLORS["on_accent"],
+            highlightbackground=COLORS["lang_border"],
+        )
+        self.btn_about.config(
+            bg=COLORS["about_bg"],
+            fg=COLORS["on_accent"],
+            activebackground=COLORS["about_act"],
+            activeforeground=COLORS["on_accent"],
+            highlightbackground=COLORS["about_border"],
+        )
+        self.btn_exit.config(
+            bg=COLORS["danger_bg"],
+            fg=COLORS["on_accent"],
+            activebackground=COLORS["danger_act"],
+            activeforeground=COLORS["on_accent"],
+            highlightbackground=COLORS["danger"],
+        )
+
+        # Navigation bar & auto-switch controls
+        self.nav_frame.config(bg=COLORS["bg"])
+        self.tabs_frame.config(bg=COLORS["bg"])
+        self.auto_box.config(bg=COLORS["panel_bg"], highlightbackground=COLORS["border"])
+        self.lbl_auto_switch.config(bg=COLORS["panel_bg"])
+        self.auto_interval_btn.config(
+            bg=COLORS["bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["accent_dark"],
+            activeforeground=COLORS["on_accent"],
+            highlightbackground=COLORS["border"],
+        )
+        self.auto_interval_menu.config(
+            bg=COLORS["panel_bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["accent"],
+            activeforeground=COLORS["on_accent"],
+        )
+        self._draw_auto_toggle()
+
+        # Main sections & graph
+        self.main_container.config(bg=COLORS["bg"])
+        for sec in self._screens.values():
+            sec.apply_theme()
+        self.sec_graph.apply_theme()
+        self._update_view_visibility()
+
+        # Status bar
+        self.status_bar.config(bg=COLORS["bg"], highlightbackground=COLORS["border"])
+        self.lbl_status_left.config(bg=COLORS["bg"])
+        self.lbl_status_right.config(bg=COLORS["bg"], fg=COLORS["text"])
+
+        # Rebuild gauges with updated theme colors
+        self._load_signature = None
+        self._temp_signature = None
+        self._fan_signature = None
+        self._disk_signature = None
+        self._summary_signature = None
+        self._update_ui()
+
+        if self._about_win and self._about_win.winfo_exists():
+            self._about_win.destroy()
+            self.open_about()
 
     def toggle_language(self) -> None:
         self.lang = "en" if self.lang == "ru" else "ru"
@@ -2547,6 +3331,8 @@ class SystemMonitorApp:
         self.lbl_app_title.config(text=t["header_title"])
         self.lbl_size.config(text=t["size_label"])
         self.lbl_refresh.config(text=t["refresh_label"])
+        self.lbl_auto_switch.config(text=t["auto_switch_label"])
+        self.btn_theme.config(text=self._get_theme_btn_text())
         self.btn_lang.config(text=t["btn_lang"])
         self.btn_about.config(text=t["btn_about"])
         self.btn_exit.config(text=t["btn_exit"])
@@ -2555,20 +3341,25 @@ class SystemMonitorApp:
         self._nav_buttons["temp"].config(text=t["tab_temp"])
         self._nav_buttons["fans"].config(text=t["tab_fans"])
         self._nav_buttons["disks"].config(text=t["tab_disks"])
+        self._nav_buttons["summary"].config(text=t["tab_summary"])
 
         self.sec_load.set_title(t["sec_load"])
         self.sec_temp.set_title(t["sec_temp"])
         self.sec_fans.set_title(t["sec_fans"])
         self.sec_disks.set_title(t["sec_disks"])
-        self.sec_graph.set_titles(t["sec_graph"], t["graph_scale_hint"], t["graph_legend"])
+        self.sec_summary.set_title(t["sec_summary"])
+        g_title, g_scale, g_legend = self._get_graph_titles()
+        self.sec_graph.set_titles(g_title, g_scale, g_legend)
         self._update_view_visibility()
 
         self._populate_refresh_menu()
+        self._populate_auto_interval_menu()
 
         self._load_signature = None
         self._temp_signature = None
         self._fan_signature = None
         self._disk_signature = None
+        self._summary_signature = None
         self._update_ui()
 
         if self._about_win and self._about_win.winfo_exists():
@@ -2648,9 +3439,9 @@ class SystemMonitorApp:
             text=t["about_close"],
             command=win.destroy,
             bg=COLORS["accent_dark"],
-            fg=COLORS["text"],
+            fg=COLORS["on_accent"],
             activebackground=COLORS["accent"],
-            activeforeground=COLORS["text"],
+            activeforeground=COLORS["on_accent"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             padx=18,
@@ -2663,6 +3454,15 @@ class SystemMonitorApp:
             return
         self._update_ui()
         self._after_id = self.root.after(self.refresh_ms, self._schedule_refresh)
+
+    def _schedule_clock(self) -> None:
+        if self._closing:
+            return
+        now_txt = format_clock_datetime()
+        for sec in self._screens.values():
+            sec.set_clock_text(now_txt)
+        self.sec_graph.set_clock_text(now_txt)
+        self._clock_after_id = self.root.after(1000, self._schedule_clock)
 
     def _update_ui(self) -> None:
         snap = self.collector.get_snapshot()
@@ -2679,6 +3479,9 @@ class SystemMonitorApp:
 
         # --- Screen 4: Disk used space (fuel quantity gauges) ---
         self._update_disks_screen(snap["disks"])
+
+        # --- Screen 5: System summary (6 composite indicators) ---
+        self._update_summary_screen(snap)
 
         # --- Rolling history and Graph mode ---
         self._record_graph_sample(snap)
@@ -3083,13 +3886,227 @@ class SystemMonitorApp:
                     warn=(80.0 <= used_pct < 90.0),
                 )
 
+    def _update_summary_screen(self, snap: Dict) -> None:
+        t = TRANSLATIONS[self.lang]
+        summary = compute_system_summary(snap)
+        fan_is_pct = bool(summary["avg_fan_is_pct"])
+        total_power_w = float(summary["total_power_w"])
+        power_max = 1000.0 if total_power_w > 550.0 else 600.0
+        power_ticks = ["0", "200", "400", "600", "800", "1000"] if power_max > 600.0 else ["0", "120", "240", "360", "480", "600"]
+
+        avail_w, avail_h = self._get_section_body_size("summary")
+        cols, _rows, gw, gh = compute_best_grid(6, avail_w, avail_h, self.GAUGE_GAP)
+        sig = (self.lang, self.theme, fan_is_pct, power_max, cols, gw, gh)
+
+        if sig != self._summary_signature:
+            for w in self.sec_summary.inner.winfo_children():
+                w.destroy()
+            self._summary_gauges.clear()
+            self._summary_signature = sig
+
+            gauges_spec = [
+                (
+                    "load_idx",
+                    AviationGauge(
+                        self.sec_summary.inner,
+                        title=t["lbl_sum_load"],
+                        gauge_type="speedometer",
+                        min_val=0.0,
+                        max_val=100.0,
+                        dial_header="INDEX",
+                        dial_legend="LOAD %",
+                        tick_labels=["0", "20", "40", "60", "80", "100"],
+                        width=gw,
+                        height=gh,
+                    ),
+                ),
+                (
+                    "avg_temp",
+                    AviationGauge(
+                        self.sec_summary.inner,
+                        title=t["lbl_sum_temp"],
+                        gauge_type="fuel_temp",
+                        min_val=0.0,
+                        max_val=120.0,
+                        dial_legend="AVG TEMP °C",
+                        tick_labels=["0", "20", "40", "60", "80", "100", "120"],
+                        width=gw,
+                        height=gh,
+                    ),
+                ),
+                (
+                    "avg_fan",
+                    AviationGauge(
+                        self.sec_summary.inner,
+                        title=t["lbl_sum_fan"],
+                        gauge_type="tachometer",
+                        min_val=0.0,
+                        max_val=100.0 if fan_is_pct else 4000.0,
+                        dial_legend="FAN %" if fan_is_pct else "RPM x1000",
+                        tick_labels=["0", "20", "40", "60", "80", "100"] if fan_is_pct else ["0", "1", "2", "3", "4"],
+                        minor_per_major=4 if fan_is_pct else 5,
+                        zones=[
+                            (0.00, 0.75 if fan_is_pct else 0.65, COLORS["accent"]),
+                            (0.75 if fan_is_pct else 0.65, 0.90 if fan_is_pct else 0.75, COLORS["warn"]),
+                            (0.90 if fan_is_pct else 0.75, 1.00, COLORS["danger"]),
+                        ],
+                        width=gw,
+                        height=gh,
+                    ),
+                ),
+                (
+                    "cooling",
+                    AviationGauge(
+                        self.sec_summary.inner,
+                        title=t["lbl_sum_cooling"],
+                        gauge_type="speedometer",
+                        min_val=0.0,
+                        max_val=100.0,
+                        dial_header="COOL",
+                        dial_legend="EFF %",
+                        tick_labels=["0", "20", "40", "60", "80", "100"],
+                        zones=[
+                            (0.00, 0.40, COLORS["danger"]),
+                            (0.40, 0.65, COLORS["warn"]),
+                            (0.65, 1.00, COLORS["accent"]),
+                        ],
+                        width=gw,
+                        height=gh,
+                    ),
+                ),
+                (
+                    "total_disks",
+                    AviationGauge(
+                        self.sec_summary.inner,
+                        title=t["lbl_sum_disks"],
+                        gauge_type="fuel_level",
+                        min_val=0.0,
+                        max_val=100.0,
+                        dial_legend="TOTAL DISKS",
+                        tick_labels=["E", "1/4", "1/2", "3/4", "F"],
+                        width=gw,
+                        height=gh,
+                    ),
+                ),
+                (
+                    "power",
+                    AviationGauge(
+                        self.sec_summary.inner,
+                        title=t["lbl_sum_power"],
+                        gauge_type="speedometer",
+                        min_val=0.0,
+                        max_val=power_max,
+                        dial_header="POWER",
+                        dial_legend=t["unit_w"].upper(),
+                        tick_labels=power_ticks,
+                        zones=[
+                            (0.00, 0.65, COLORS["accent"]),
+                            (0.65, 0.85, COLORS["warn"]),
+                            (0.85, 1.00, COLORS["danger"]),
+                        ],
+                        width=gw,
+                        height=gh,
+                    ),
+                ),
+            ]
+
+            for slot, (key, gauge) in enumerate(gauges_spec):
+                self._place_in_grid(gauge, slot, cols)
+                self._summary_gauges[key] = gauge
+
+        # Update all 6 summary instruments
+        load_idx = float(summary["load_index_pct"])
+        self._summary_gauges["load_idx"].set_value(
+            load_idx,
+            f"{load_idx:.1f} %",
+            f"CPU {snap['cpu_percent']:.0f}% | RAM {snap['ram_percent']:.0f}%",
+            critical=(load_idx >= 85.0),
+            warn=(65.0 <= load_idx < 85.0),
+        )
+
+        avg_t = float(summary["avg_temp_c"])
+        temp_cnt = int(summary["temp_count"])
+        self._summary_gauges["avg_temp"].set_value(
+            avg_t,
+            f"{avg_t:.1f} °C" if temp_cnt > 0 else "--",
+            f"{temp_cnt} {t['lbl_sum_sensors']}",
+            critical=(temp_cnt > 0 and avg_t >= 75.0),
+            warn=(temp_cnt > 0 and 65.0 <= avg_t < 75.0),
+        )
+
+        avg_f = float(summary["avg_fan_val"])
+        fan_cnt = int(summary["fan_count"])
+        if fan_cnt == 0:
+            self._summary_gauges["avg_fan"].set_value(0.0, "--", f"0 {t['lbl_sum_fans_cnt']}")
+        elif fan_is_pct:
+            self._summary_gauges["avg_fan"].set_value(
+                avg_f,
+                f"{avg_f:.0f} %",
+                f"{fan_cnt} {t['lbl_sum_fans_cnt']}",
+                critical=(avg_f >= 90.0),
+                warn=(75.0 <= avg_f < 90.0),
+            )
+        else:
+            self._summary_gauges["avg_fan"].set_value(
+                avg_f,
+                f"{avg_f:.0f} RPM",
+                f"{fan_cnt} {t['lbl_sum_fans_cnt']}",
+                critical=(avg_f == 0.0 or avg_f >= 3000.0),
+                warn=(2600.0 <= avg_f < 3000.0),
+            )
+
+        cool_eff = float(summary["cooling_efficiency_pct"])
+        if temp_cnt == 0:
+            cool_sub = "--"
+        elif cool_eff >= 80.0:
+            cool_sub = t["lbl_cool_opt"]
+        elif cool_eff >= 60.0:
+            cool_sub = t["lbl_cool_good"]
+        elif cool_eff >= 40.0:
+            cool_sub = t["lbl_cool_warn"]
+        else:
+            cool_sub = t["lbl_cool_low"]
+        self._summary_gauges["cooling"].set_value(
+            cool_eff,
+            f"{cool_eff:.0f} %" if temp_cnt > 0 else "--",
+            cool_sub,
+            critical=(temp_cnt > 0 and cool_eff < 40.0),
+            warn=(temp_cnt > 0 and 40.0 <= cool_eff < 65.0),
+        )
+
+        disk_pct = float(summary["total_disk_used_pct"])
+        disk_used_gb = float(summary["total_disk_used_gb"])
+        disk_tot_gb = float(summary["total_disk_total_gb"])
+        self._summary_gauges["total_disks"].set_value(
+            disk_pct,
+            f"{disk_used_gb:.0f} {t['unit_gb']} ({disk_pct:.0f}%)",
+            f"{t['lbl_used_of']} {disk_tot_gb:.0f} {t['unit_gb']}",
+            critical=(disk_pct >= 90.0),
+            warn=(80.0 <= disk_pct < 90.0),
+        )
+
+        pwr_cpu = float(summary["power_cpu_w"])
+        pwr_gpu = float(summary["power_gpu_w"])
+        pwr_src = str(summary["power_source"])
+        if pwr_src == "Est":
+            pwr_sub = f"{t['lbl_sum_est']} (CPU {pwr_cpu:.0f} / GPU {pwr_gpu:.0f} {t['unit_w']})"
+        elif pwr_cpu > 0.0 or pwr_gpu > 0.0:
+            pwr_sub = f"CPU {pwr_cpu:.0f} / GPU {pwr_gpu:.0f} {t['unit_w']}"
+        else:
+            pwr_sub = pwr_src
+        self._summary_gauges["power"].set_value(
+            total_power_w,
+            f"{total_power_w:.0f} {t['unit_w']}",
+            pwr_sub,
+            critical=(total_power_w >= power_max * 0.85),
+            warn=(power_max * 0.65 <= total_power_w < power_max * 0.85),
+        )
+
     def _record_graph_sample(self, snap: Dict) -> None:
+        # Always record rolling history for all tabs so switching tabs in Graph mode has full curves ready
         series = extract_graph_series(snap, self.lang)
         self._graph_last_series = series
         for key, _label, norm_val, _disp in series:
-            if key not in self._graph_colors:
-                color_idx = len(self._graph_colors) % len(GRAPH_PALETTE)
-                self._graph_colors[key] = GRAPH_PALETTE[color_idx]
             hist = self._graph_history.setdefault(key, [])
             hist.append(norm_val)
             if len(hist) > GRAPH_HISTORY_LEN:
@@ -3101,11 +4118,23 @@ class SystemMonitorApp:
         if w < 120 or h < 100:
             w = self.win_width - 28
             h = self.win_height - 166
+
+        prefix_map = {
+            "load": "load:",
+            "temp": "temp:",
+            "fans": "fan:",
+            "disks": "disk:",
+            "summary": "summary:",
+        }
+        prefix = prefix_map.get(self.active_screen, "")
+        filtered = [item for item in self._graph_last_series if item[0].startswith(prefix)]
+        palette = GRAPH_PALETTE_LIGHT if self.theme == "light" else GRAPH_PALETTE
         meta = [
-            (key, label, self._graph_colors.get(key, GRAPH_PALETTE[0]), disp)
-            for key, label, _norm_val, disp in self._graph_last_series
+            (key, label, palette[idx % len(palette)], disp)
+            for idx, (key, label, _norm_val, disp) in enumerate(filtered)
         ]
-        self.sec_graph.render(meta, self._graph_history, w, h)
+        y_labels = ["0°C", "30°C", "60°C", "90°C", "120°C"] if self.active_screen == "temp" else None
+        self.sec_graph.render(meta, self._graph_history, w, h, y_labels=y_labels)
 
     def on_exit(self) -> None:
         self._closing = True
@@ -3113,6 +4142,9 @@ class SystemMonitorApp:
             self.root.after_cancel(self._after_id)
         if self._pin_after_id is not None:
             self.root.after_cancel(self._pin_after_id)
+        if self._clock_after_id is not None:
+            self.root.after_cancel(self._clock_after_id)
+        self._cancel_auto_switch_timer()
         self.collector.stop()
         self.root.destroy()
 

@@ -40,7 +40,19 @@ APP_VERSION = "1.0.0"
 AUTHOR_NAME = "Rostislav Varzar"
 AUTHOR_EMAILS = "vrxfile@mail.ru, vrxfile1987@gmail.com"
 
-# Dual cockpit themes: Dark (night cockpit) and Light (daylight avionics)
+# Six selectable cockpit & iconic franchise interface themes
+THEME_ORDER: Tuple[str, ...] = ("dark", "light", "gta", "fallout", "metro", "umbrella")
+
+
+def get_next_theme(current: str) -> str:
+    """Return the next theme key in THEME_ORDER (wraps around)."""
+    try:
+        idx = THEME_ORDER.index(current)
+    except ValueError:
+        return THEME_ORDER[0]
+    return THEME_ORDER[(idx + 1) % len(THEME_ORDER)]
+
+
 THEMES: Dict[str, Dict[str, str]] = {
     "dark": {
         "bg": "#000000",          # Main black background
@@ -65,10 +77,10 @@ THEMES: Dict[str, Dict[str, str]] = {
         "graph_bg": "#C85A00",    # Orange graph button background
         "graph_act": "#E66E00",   # Orange graph button hover/active background
         "graph_border": "#FF9933",# Orange graph button border
-        "theme_bg": "#1E293B",    # Theme button background
-        "theme_act": "#334155",   # Theme button active background
-        "theme_border": "#60A5FA",# Theme button border
-        "theme_fg": "#F8FAFC",    # Theme button text
+        "theme_bg": "#1E293B",    # Theme selector background
+        "theme_act": "#334155",   # Theme selector active background
+        "theme_border": "#60A5FA",# Theme selector border
+        "theme_fg": "#F8FAFC",    # Theme selector text
         "bezel_bg": "#08101E",    # Aviation gauge housing
         "dial_bg": "#03070F",     # Gauge dial face
         "lcd_bg": "#02050B",      # Digital readout box under the needle
@@ -99,10 +111,10 @@ THEMES: Dict[str, Dict[str, str]] = {
         "graph_bg": "#C2410C",    # Orange graph button background
         "graph_act": "#EA580C",   # Orange graph button hover/active background
         "graph_border": "#FB923C",# Orange graph button border
-        "theme_bg": "#FFFFFF",    # Theme button background
-        "theme_act": "#E2E8F0",   # Theme button active background
-        "theme_border": "#0284C7",# Theme button border
-        "theme_fg": "#0F172A",    # Theme button text
+        "theme_bg": "#FFFFFF",    # Theme selector background
+        "theme_act": "#E2E8F0",   # Theme selector active background
+        "theme_border": "#0284C7",# Theme selector border
+        "theme_fg": "#0F172A",    # Theme selector text
         "bezel_bg": "#FFFFFF",    # Aviation gauge housing
         "dial_bg": "#F1F5F9",     # Gauge dial face
         "lcd_bg": "#E2E8F0",      # Digital readout box under the needle
@@ -110,9 +122,145 @@ THEMES: Dict[str, Dict[str, str]] = {
         "screw": "#94A3B8",       # Corner mounting screws
         "led_off": "#CBD5E1",     # Inactive warning indicator LED
     },
+    "gta": {
+        "bg": "#120428",          # Vice City midnight indigo background
+        "panel_bg": "#1A0838",    # Deep synthwave violet panel
+        "bar_bg": "#2C1154",      # Scale track background
+        "border": "#FF2E97",      # Neon Miami hot-pink border
+        "accent": "#00F0FF",      # Electric cyan neon accent
+        "accent_dark": "#A81267", # Deep magenta active tab / header
+        "text": "#FFF2FA",        # Warm neon-white primary text
+        "text_dim": "#FF8AD4",    # Soft flamingo-pink secondary text
+        "on_accent": "#FFFFFF",   # White text on accent headers & buttons
+        "needle_fill": "#00F0FF", # Glowing cyan gauge needle
+        "danger": "#FF2A5F",      # Hot crimson danger accent
+        "danger_bg": "#990F3B",   # Red exit button background
+        "danger_act": "#CC1650",  # Red active button background
+        "lang_bg": "#0052A3",     # Blue language button background
+        "lang_act": "#0073E6",    # Blue language button hover/active background
+        "lang_border": "#3399FF", # Blue language button border
+        "about_bg": "#157347",    # Green about button background
+        "about_act": "#198754",   # Green about button hover/active background
+        "about_border": "#28C76F",# Green about button border
+        "graph_bg": "#C85A00",    # Orange graph button background
+        "graph_act": "#E66E00",   # Orange graph button hover/active background
+        "graph_border": "#FF9933",# Orange graph button border
+        "theme_bg": "#2B0C4D",    # Theme selector background
+        "theme_act": "#431375",   # Theme selector active background
+        "theme_border": "#FF2E97",# Theme selector border
+        "theme_fg": "#FFF2FA",    # Theme selector text
+        "bezel_bg": "#210A44",    # Aviation gauge housing
+        "dial_bg": "#14052D",     # Gauge dial face
+        "lcd_bg": "#0B021A",      # Digital readout box under the needle
+        "warn": "#FFB800",        # Sunset-gold warning arc
+        "screw": "#6B2C8A",       # Corner mounting screws
+        "led_off": "#351454",     # Inactive warning indicator LED
+    },
+    "fallout": {
+        "bg": "#040B04",          # Pip-Boy CRT dark-phosphor background
+        "panel_bg": "#081608",    # CRT green-tinted terminal panel
+        "bar_bg": "#112E14",      # Scale track background
+        "border": "#1EC859",      # Phosphor green terminal border
+        "accent": "#2DFF76",      # Bright Pip-Boy phosphor accent
+        "accent_dark": "#115C28", # Deep phosphor active tab / header
+        "text": "#4BFF8B",        # High-contrast CRT phosphor text
+        "text_dim": "#1DB954",    # Dimmed phosphor secondary text
+        "on_accent": "#E8FFF0",   # Crisp phosphor-white text on dark green
+        "needle_fill": "#4BFF8B", # Glowing phosphor gauge needle
+        "danger": "#FF4733",      # Radiation-red warning accent
+        "danger_bg": "#8F1D14",   # Red exit button background
+        "danger_act": "#BF281B",  # Red active button background
+        "lang_bg": "#0052A3",     # Blue language button background
+        "lang_act": "#0073E6",    # Blue language button hover/active background
+        "lang_border": "#3399FF", # Blue language button border
+        "about_bg": "#157347",    # Green about button background
+        "about_act": "#198754",   # Green about button hover/active background
+        "about_border": "#28C76F",# Green about button border
+        "graph_bg": "#C85A00",    # Orange graph button background
+        "graph_act": "#E66E00",   # Orange graph button hover/active background
+        "graph_border": "#FF9933",# Orange graph button border
+        "theme_bg": "#0D2410",    # Theme selector background
+        "theme_act": "#163D1B",   # Theme selector active background
+        "theme_border": "#2DFF76",# Theme selector border
+        "theme_fg": "#4BFF8B",    # Theme selector text
+        "bezel_bg": "#0A1D0B",    # Aviation gauge housing
+        "dial_bg": "#051006",     # Gauge dial face
+        "lcd_bg": "#020803",      # Digital readout box under the needle
+        "warn": "#F2C94C",        # Vault-Tec amber warning arc
+        "screw": "#1A5429",       # Corner mounting screws
+        "led_off": "#102B14",     # Inactive warning indicator LED
+    },
+    "metro": {
+        "bg": "#11120E",          # Underground tunnel soot-olive background
+        "panel_bg": "#1A1C15",    # Weathered steel bunker panel
+        "bar_bg": "#2D2B1F",      # Scale track background
+        "border": "#9C7A3C",      # Tarnished brass instrument border
+        "accent": "#F08A24",      # Nixie-tube amber-orange accent
+        "accent_dark": "#6E3E11", # Deep rust-bronze active tab / header
+        "text": "#F4E7CE",        # Warm aged-cream primary text
+        "text_dim": "#C4B38A",    # Khaki-brass secondary text
+        "on_accent": "#FFF7E6",   # Warm ivory text on bronze headers
+        "needle_fill": "#FFA840", # Luminous Nixie-amber gauge needle
+        "danger": "#D93829",      # Soviet alarm-red warning accent
+        "danger_bg": "#8A1C12",   # Red exit button background
+        "danger_act": "#B52518",  # Red active button background
+        "lang_bg": "#0052A3",     # Blue language button background
+        "lang_act": "#0073E6",    # Blue language button hover/active background
+        "lang_border": "#3399FF", # Blue language button border
+        "about_bg": "#157347",    # Green about button background
+        "about_act": "#198754",   # Green about button hover/active background
+        "about_border": "#28C76F",# Green about button border
+        "graph_bg": "#C85A00",    # Orange graph button background
+        "graph_act": "#E66E00",   # Orange graph button hover/active background
+        "graph_border": "#FF9933",# Orange graph button border
+        "theme_bg": "#262318",    # Theme selector background
+        "theme_act": "#3B3422",   # Theme selector active background
+        "theme_border": "#F08A24",# Theme selector border
+        "theme_fg": "#F4E7CE",    # Theme selector text
+        "bezel_bg": "#202119",    # Aviation gauge housing
+        "dial_bg": "#141510",     # Gauge dial face
+        "lcd_bg": "#0C0C09",      # Digital readout box under the needle
+        "warn": "#F5B731",        # Gas-mask amber warning arc
+        "screw": "#5A4B31",       # Corner mounting screws
+        "led_off": "#2B281E",     # Inactive warning indicator LED
+    },
+    "umbrella": {
+        "bg": "#0B0C10",          # Hive laboratory obsidian background
+        "panel_bg": "#14161D",    # Sterile dark-graphite panel
+        "bar_bg": "#252934",      # Scale track background
+        "border": "#D91E2A",      # Umbrella Corporation crimson border
+        "accent": "#FF293B",      # Biohazard crimson accent
+        "accent_dark": "#990F1A", # Deep blood-red active tab / header
+        "text": "#F8FAFC",        # Stark sterile white primary text
+        "text_dim": "#B6C0CE",    # Clinical steel-gray secondary text
+        "on_accent": "#FFFFFF",   # Pure white text on crimson headers
+        "needle_fill": "#FFFFFF", # High-contrast white gauge needle
+        "danger": "#FF1E32",      # Biohazard alert red
+        "danger_bg": "#8A0A14",   # Red exit button background
+        "danger_act": "#C41220",  # Red active button background
+        "lang_bg": "#0052A3",     # Blue language button background
+        "lang_act": "#0073E6",    # Blue language button hover/active background
+        "lang_border": "#3399FF", # Blue language button border
+        "about_bg": "#157347",    # Green about button background
+        "about_act": "#198754",   # Green about button hover/active background
+        "about_border": "#28C76F",# Green about button border
+        "graph_bg": "#C85A00",    # Orange graph button background
+        "graph_act": "#E66E00",   # Orange graph button hover/active background
+        "graph_border": "#FF9933",# Orange graph button border
+        "theme_bg": "#1E1418",    # Theme selector background
+        "theme_act": "#361820",   # Theme selector active background
+        "theme_border": "#FF293B",# Theme selector border
+        "theme_fg": "#F8FAFC",    # Theme selector text
+        "bezel_bg": "#191C24",    # Aviation gauge housing
+        "dial_bg": "#0E1015",     # Gauge dial face
+        "lcd_bg": "#08090C",      # Digital readout box under the needle
+        "warn": "#F59E0B",        # Containment amber warning arc
+        "screw": "#4B5263",       # Corner mounting screws
+        "led_off": "#282C38",     # Inactive warning indicator LED
+    },
 }
 
-# Active palette dictionary mutated in place when switching between dark and light themes
+# Active palette dictionary mutated in place when switching between themes
 COLORS: Dict[str, str] = dict(THEMES["dark"])
 
 # WinAPI constants to block minimizing (including Win+D) and keep the window always on top
@@ -177,8 +325,22 @@ TRANSLATIONS = {
         "size_label": "Размер:",
         "refresh_label": "Обновление:",
         "auto_switch_label": "Авто",
-        "btn_theme_light": "☀ Светлая",
-        "btn_theme_dark": "☾ Тёмная",
+        "theme_names": {
+            "dark": "Тёмная",
+            "light": "Светлая",
+            "gta": "GTA (Майами)",
+            "fallout": "Fallout (Пип-Бой)",
+            "metro": "Метро 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "Тёмная",
+            "light": "Светлая",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "Метро",
+            "umbrella": "Umbrella",
+        },
         "btn_graph": "График",
         "btn_gauges": "Приборы",
         "btn_lang": "Язык: RU",
@@ -266,8 +428,22 @@ TRANSLATIONS = {
         "size_label": "Size:",
         "refresh_label": "Refresh:",
         "auto_switch_label": "Auto",
-        "btn_theme_light": "☀ Light",
-        "btn_theme_dark": "☾ Dark",
+        "theme_names": {
+            "dark": "Dark",
+            "light": "Light",
+            "gta": "GTA (Miami)",
+            "fallout": "Fallout (Pip-Boy)",
+            "metro": "Metro 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "Dark",
+            "light": "Light",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "Metro",
+            "umbrella": "Umbrella",
+        },
         "btn_graph": "Graph",
         "btn_gauges": "Gauges",
         "btn_lang": "Lang: EN",
@@ -349,7 +525,958 @@ TRANSLATIONS = {
         "about_ver": "Version:",
         "about_close": "Close",
     },
+    "de": {
+        "window_title": f"Systemmonitor v{APP_VERSION}",
+        "header_title": f"SYSTEMMONITOR v{APP_VERSION}",
+        "size_label": "Größe:",
+        "refresh_label": "Intervall:",
+        "auto_switch_label": "Auto",
+        "theme_names": {
+            "dark": "Dunkel",
+            "light": "Hell",
+            "gta": "GTA (Miami)",
+            "fallout": "Fallout (Pip-Boy)",
+            "metro": "Metro 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "Dunkel",
+            "light": "Hell",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "Metro",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "Grafik",
+        "btn_gauges": "Anzeigen",
+        "btn_lang": "DE",
+        "btn_about": "Über",
+        "btn_exit": "Beenden",
+        "tab_load": "1. AUSLASTUNG",
+        "tab_temp": "2. TEMPERATUR",
+        "tab_fans": "3. LÜFTER",
+        "tab_disks": "4. LAUFWERKE",
+        "tab_summary": "5. ÜBERSICHT",
+        "sec_load": "SYSTEMAUSLASTUNG (GESCHWINDIGKEITSMESSER)",
+        "sec_temp": "TEMPERATURSENSOREN (TREIBSTOFFTEMP., °C)",
+        "sec_fans": "LÜFTERDREHZAHLEN (DREHZAHLMESSER, RPM)",
+        "sec_disks": "BELEGTER SPEICHERPLATZ (TANKANZEIGEN)",
+        "sec_summary": "SYSTEMÜBERSICHT (GESAMTKENNZAHLEN)",
+        "sec_graph": "TELEMETRIE-GRAFIK (0–100%)",
+        "sec_graph_load": "GRAFIK: SYSTEMAUSLASTUNG",
+        "sec_graph_temp": "GRAFIK: TEMPERATURSENSOREN (°C)",
+        "sec_graph_fans": "GRAFIK: LÜFTERDREHZAHLEN",
+        "sec_graph_disks": "GRAFIK: BELEGTER SPEICHERPLATZ (%)",
+        "sec_graph_summary": "GRAFIK: SYSTEMÜBERSICHT",
+        "graph_legend": "FARBLEGENDE",
+        "graph_scale_hint": "Skala 0–100%",
+        "graph_scale_load": "Skala 0–100% | Disk 0–250 MB/s | Netz 0–10 MB/s",
+        "graph_scale_temp": "Temperaturskala: 0–120 °C",
+        "graph_scale_fans": "Skala 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "Belegungsskala: 0–100%",
+        "graph_scale_summary": "Skala 0–100% | Temp 0–120°C | Lüfter 0–4000 RPM | Leist. 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "Mainboard",
+        "cat_ram": "RAM",
+        "cat_gpu": "GPU",
+        "cat_storage": "Speicher",
+        "cat_other": "Sensor",
+        "lbl_cpu_total": "CPU Gesamt",
+        "lbl_ram_usage": "Arbeitsspeicher",
+        "lbl_gpu_load": "GPU Last",
+        "lbl_disk_read": "Disk Lesen",
+        "lbl_disk_write": "Disk Schreiben",
+        "lbl_net_down": "Netz Download",
+        "lbl_net_up": "Netz Upload",
+        "lbl_used_of": "Belegt von",
+        "lbl_disk_used_short": "Belegt",
+        "lbl_sum_load": "PC-Lastindex",
+        "lbl_sum_temp": "Ø Temperatur",
+        "lbl_sum_fan": "Ø Lüfterdrehzahl",
+        "lbl_sum_cooling": "Kühleffizienz",
+        "lbl_sum_disks": "Speicherbelegung",
+        "lbl_sum_power": "Gesamtleistung",
+        "lbl_sum_sensors": "Sens.",
+        "lbl_sum_fans_cnt": "Lüfter",
+        "lbl_sum_est": "Schätz.",
+        "lbl_cool_opt": "OPTIMAL",
+        "lbl_cool_good": "NORMAL",
+        "lbl_cool_warn": "REDUZIERT",
+        "lbl_cool_low": "NIEDRIG",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "Keine Temperatursensoren gefunden.\nPrüfen Sie LibreHardwareMonitorLib.dll\nund starten Sie als Administrator.",
+        "no_fan_data": "Keine Lüfter gefunden.\nPrüfen Sie LibreHardwareMonitorLib.dll\nund starten Sie als Administrator.",
+        "no_disk_data": "Keine Laufwerkspartitionen gefunden.",
+        "no_gpu_data": "Keine GPU-Daten",
+        "status_source": "Quelle:",
+        "status_updated": "Aktualisiert:",
+        "warn_no_admin": "Keine Administratorrechte (einige Sensoren nicht verfügbar)",
+        "warn_no_clr": "pythonnet fehlt (pip install pythonnet)",
+        "warn_no_dll": "LibreHardwareMonitorLib.dll nicht neben dem Skript gefunden",
+        "warn_dll_err": "DLL-Ladefehler (Dateieigenschaften -> Zulassen prüfen)",
+        "warn_lhm_driver": "Mainboard-Sensortreiber blockiert (PawnIO / Defender / Admin prüfen)",
+        "about_title": "Über",
+        "about_prog": "Windows-Hardware-Telemetrie-Monitor",
+        "about_author": "Autor:",
+        "about_email": "E-Mail:",
+        "about_ver": "Version:",
+        "about_close": "Schließen",
+    },
+    "fr": {
+        "window_title": f"Moniteur système v{APP_VERSION}",
+        "header_title": f"MONITEUR SYSTÈME v{APP_VERSION}",
+        "size_label": "Taille:",
+        "refresh_label": "MàJ:",
+        "auto_switch_label": "Auto",
+        "theme_names": {
+            "dark": "Sombre",
+            "light": "Clair",
+            "gta": "GTA (Miami)",
+            "fallout": "Fallout (Pip-Boy)",
+            "metro": "Metro 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "Sombre",
+            "light": "Clair",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "Metro",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "Graphique",
+        "btn_gauges": "Cadrans",
+        "btn_lang": "FR",
+        "btn_about": "À propos",
+        "btn_exit": "Quitter",
+        "tab_load": "1. CHARGE",
+        "tab_temp": "2. TEMPÉRATURES",
+        "tab_fans": "3. VENTILATEURS",
+        "tab_disks": "4. DISQUES",
+        "tab_summary": "5. RÉSUMÉ",
+        "sec_load": "CHARGE SYSTÈME (INDICATEURS DE VITESSE)",
+        "sec_temp": "CAPTEURS DE TEMPÉRATURE (CARBURANT, °C)",
+        "sec_fans": "VITESSE DES VENTILATEURS (TACHYMÈTRES, RPM)",
+        "sec_disks": "ESPACE DISQUE OCCUPÉ (JAUGES CARBURANT)",
+        "sec_summary": "RÉSUMÉ SYSTÈME (INDICATEURS GLOBAUX)",
+        "sec_graph": "GRAPHIQUE TÉLÉMÉTRIE (0–100%)",
+        "sec_graph_load": "GRAPHIQUE : CHARGE SYSTÈME",
+        "sec_graph_temp": "GRAPHIQUE : TEMPÉRATURES (°C)",
+        "sec_graph_fans": "GRAPHIQUE : VENTILATEURS",
+        "sec_graph_disks": "GRAPHIQUE : ESPACE DISQUE OCCUPÉ (%)",
+        "sec_graph_summary": "GRAPHIQUE : RÉSUMÉ SYSTÈME",
+        "graph_legend": "LÉGENDE DES COULEURS",
+        "graph_scale_hint": "Échelle 0–100%",
+        "graph_scale_load": "Échelle 0–100% | Disque 0–250 Mo/s | Réseau 0–10 Mo/s",
+        "graph_scale_temp": "Échelle températures : 0–120 °C",
+        "graph_scale_fans": "Échelle 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "Échelle occupation disques : 0–100%",
+        "graph_scale_summary": "Échelle 0–100% | Temp 0–120°C | Vent 0–4000 RPM | Puiss 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "Carte mère",
+        "cat_ram": "RAM",
+        "cat_gpu": "GPU",
+        "cat_storage": "Stockage",
+        "cat_other": "Capteur",
+        "lbl_cpu_total": "CPU Total",
+        "lbl_ram_usage": "Mémoire (RAM)",
+        "lbl_gpu_load": "Charge GPU",
+        "lbl_disk_read": "Disque Lecture",
+        "lbl_disk_write": "Disque Écriture",
+        "lbl_net_down": "Réseau Récept.",
+        "lbl_net_up": "Réseau Envoi",
+        "lbl_used_of": "Utilisé sur",
+        "lbl_disk_used_short": "Utilisé",
+        "lbl_sum_load": "Indice charge PC",
+        "lbl_sum_temp": "Temp. moyenne",
+        "lbl_sum_fan": "Vitesse moy. vent.",
+        "lbl_sum_cooling": "Effic. refroid.",
+        "lbl_sum_disks": "Occupation disques",
+        "lbl_sum_power": "Puissance totale",
+        "lbl_sum_sensors": "capt.",
+        "lbl_sum_fans_cnt": "vent.",
+        "lbl_sum_est": "Est.",
+        "lbl_cool_opt": "OPTIMAL",
+        "lbl_cool_good": "NORMAL",
+        "lbl_cool_warn": "RÉDUIT",
+        "lbl_cool_low": "FAIBLE",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "Go",
+        "unit_mb_s": "Mo/s",
+        "unit_kb_s": "Ko/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "Aucun capteur de température détecté.\nVérifiez LibreHardwareMonitorLib.dll\net lancez en tant qu'administrateur.",
+        "no_fan_data": "Aucun ventilateur détecté.\nVérifiez LibreHardwareMonitorLib.dll\net lancez en tant qu'administrateur.",
+        "no_disk_data": "Aucune partition disque détectée.",
+        "no_gpu_data": "Aucune donnée GPU",
+        "status_source": "Source:",
+        "status_updated": "Mis à jour:",
+        "warn_no_admin": "Sans droits admin (certains capteurs indisponibles)",
+        "warn_no_clr": "pythonnet manquant (pip install pythonnet)",
+        "warn_no_dll": "LibreHardwareMonitorLib.dll introuvable près du script",
+        "warn_dll_err": "Échec chargement DLL (vérifiez Propriétés -> Débloquer)",
+        "warn_lhm_driver": "Pilote carte mère bloqué (vérifiez PawnIO / Defender / Admin)",
+        "about_title": "À propos",
+        "about_prog": "Moniteur de télémétrie matérielle Windows",
+        "about_author": "Auteur:",
+        "about_email": "E-mail:",
+        "about_ver": "Version:",
+        "about_close": "Fermer",
+    },
+    "it": {
+        "window_title": f"Monitor di sistema v{APP_VERSION}",
+        "header_title": f"MONITOR SISTEMA v{APP_VERSION}",
+        "size_label": "Dim.:",
+        "refresh_label": "Aggiorn.:",
+        "auto_switch_label": "Auto",
+        "theme_names": {
+            "dark": "Scuro",
+            "light": "Chiaro",
+            "gta": "GTA (Miami)",
+            "fallout": "Fallout (Pip-Boy)",
+            "metro": "Metro 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "Scuro",
+            "light": "Chiaro",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "Metro",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "Grafico",
+        "btn_gauges": "Strumenti",
+        "btn_lang": "IT",
+        "btn_about": "Info",
+        "btn_exit": "Esci",
+        "tab_load": "1. CARICO",
+        "tab_temp": "2. TEMPERATURE",
+        "tab_fans": "3. VENTOLE",
+        "tab_disks": "4. DISCHI",
+        "tab_summary": "5. RIEPILOGO",
+        "sec_load": "CARICO DI SISTEMA (ANEMOMETRI)",
+        "sec_temp": "SENSORI DI TEMPERATURA (CARBURANTE, °C)",
+        "sec_fans": "VELOCITÀ VENTOLE (TACHIMETRI, RPM)",
+        "sec_disks": "SPAZIO DISCO OCCUPATO (INDICATORI CARBURANTE)",
+        "sec_summary": "RIEPILOGO DI SISTEMA (INDICATORI GLOBALI)",
+        "sec_graph": "GRAFICO TELEMETRIA (0–100%)",
+        "sec_graph_load": "GRAFICO: CARICO DI SISTEMA",
+        "sec_graph_temp": "GRAFICO: SENSORI DI TEMPERATURA (°C)",
+        "sec_graph_fans": "GRAFICO: VELOCITÀ VENTOLE",
+        "sec_graph_disks": "GRAFICO: SPAZIO DISCO OCCUPATO (%)",
+        "sec_graph_summary": "GRAFICO: RIEPILOGO DI SISTEMA",
+        "graph_legend": "LEGENDA COLORI",
+        "graph_scale_hint": "Scala 0–100%",
+        "graph_scale_load": "Scala 0–100% | Dischi 0–250 MB/s | Rete 0–10 MB/s",
+        "graph_scale_temp": "Scala temperature: 0–120 °C",
+        "graph_scale_fans": "Scala 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "Scala occupazione dischi: 0–100%",
+        "graph_scale_summary": "Scala 0–100% | Temp 0–120°C | Vent 0–4000 RPM | Pot 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "Scheda madre",
+        "cat_ram": "RAM",
+        "cat_gpu": "GPU",
+        "cat_storage": "Archiviazione",
+        "cat_other": "Sensore",
+        "lbl_cpu_total": "CPU Totale",
+        "lbl_ram_usage": "Memoria (RAM)",
+        "lbl_gpu_load": "Carico GPU",
+        "lbl_disk_read": "Disco Lettura",
+        "lbl_disk_write": "Disco Scrittura",
+        "lbl_net_down": "Rete Download",
+        "lbl_net_up": "Rete Upload",
+        "lbl_used_of": "Usati su",
+        "lbl_disk_used_short": "Usato",
+        "lbl_sum_load": "Indice carico PC",
+        "lbl_sum_temp": "Temp. media",
+        "lbl_sum_fan": "Velocità media vent.",
+        "lbl_sum_cooling": "Effic. raffredd.",
+        "lbl_sum_disks": "Spazio dischi usato",
+        "lbl_sum_power": "Potenza totale",
+        "lbl_sum_sensors": "sens.",
+        "lbl_sum_fans_cnt": "vent.",
+        "lbl_sum_est": "Stima",
+        "lbl_cool_opt": "OTTIMALE",
+        "lbl_cool_good": "NORMALE",
+        "lbl_cool_warn": "RIDOTTA",
+        "lbl_cool_low": "BASSA",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "Nessun sensore di temperatura rilevato.\nVerifica LibreHardwareMonitorLib.dll\ne avvia come Amministratore.",
+        "no_fan_data": "Nessuna ventola rilevata.\nVerifica LibreHardwareMonitorLib.dll\ne avvia come Amministratore.",
+        "no_disk_data": "Nessuna partizione disco rilevata.",
+        "no_gpu_data": "Nessun dato GPU",
+        "status_source": "Sorgente:",
+        "status_updated": "Aggiornato:",
+        "warn_no_admin": "Senza privilegi admin (alcuni sensori non disponibili)",
+        "warn_no_clr": "pythonnet mancante (pip install pythonnet)",
+        "warn_no_dll": "LibreHardwareMonitorLib.dll non trovato accanto allo script",
+        "warn_dll_err": "Errore caricamento DLL (verifica Proprietà -> Annulla blocco)",
+        "warn_lhm_driver": "Driver scheda madre bloccato (verifica PawnIO / Defender / Admin)",
+        "about_title": "Info",
+        "about_prog": "Monitor di telemetria hardware Windows",
+        "about_author": "Autore:",
+        "about_email": "E-mail:",
+        "about_ver": "Versione:",
+        "about_close": "Chiudi",
+    },
+    "es": {
+        "window_title": f"Monitor del sistema v{APP_VERSION}",
+        "header_title": f"MONITOR SISTEMA v{APP_VERSION}",
+        "size_label": "Tam.:",
+        "refresh_label": "Refresco:",
+        "auto_switch_label": "Auto",
+        "theme_names": {
+            "dark": "Oscuro",
+            "light": "Claro",
+            "gta": "GTA (Miami)",
+            "fallout": "Fallout (Pip-Boy)",
+            "metro": "Metro 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "Oscuro",
+            "light": "Claro",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "Metro",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "Gráfico",
+        "btn_gauges": "Indicadores",
+        "btn_lang": "ES",
+        "btn_about": "Acerca de",
+        "btn_exit": "Salir",
+        "tab_load": "1. CARGA",
+        "tab_temp": "2. TEMPERATURAS",
+        "tab_fans": "3. VENTILADORES",
+        "tab_disks": "4. DISCOS",
+        "tab_summary": "5. RESUMEN",
+        "sec_load": "CARGA DEL SISTEMA (VELOCÍMETROS)",
+        "sec_temp": "SENSORES DE TEMPERATURA (COMBUSTIBLE, °C)",
+        "sec_fans": "VELOCIDAD DE VENTILADORES (TACÓMETROS, RPM)",
+        "sec_disks": "ESPACIO OCUPADO EN DISCOS (COMBUSTIBLE)",
+        "sec_summary": "RESUMEN DEL SISTEMA (INDICADORES GLOBALES)",
+        "sec_graph": "GRÁFICO DE TELEMETRÍA (0–100%)",
+        "sec_graph_load": "GRÁFICO: CARGA DEL SISTEMA",
+        "sec_graph_temp": "GRÁFICO: TEMPERATURAS (°C)",
+        "sec_graph_fans": "GRÁFICO: VENTILADORES",
+        "sec_graph_disks": "GRÁFICO: ESPACIO EN DISCOS (%)",
+        "sec_graph_summary": "GRÁFICO: RESUMEN DEL SISTEMA",
+        "graph_legend": "LEYENDA DE COLORES",
+        "graph_scale_hint": "Escala 0–100%",
+        "graph_scale_load": "Escala 0–100% | Disco 0–250 MB/s | Red 0–10 MB/s",
+        "graph_scale_temp": "Escala de temperatura: 0–120 °C",
+        "graph_scale_fans": "Escala 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "Escala de uso de discos: 0–100%",
+        "graph_scale_summary": "Escala 0–100% | Temp 0–120°C | Vent 0–4000 RPM | Pot 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "Placa base",
+        "cat_ram": "RAM",
+        "cat_gpu": "GPU",
+        "cat_storage": "Almacenamiento",
+        "cat_other": "Sensor",
+        "lbl_cpu_total": "CPU Total",
+        "lbl_ram_usage": "Memoria (RAM)",
+        "lbl_gpu_load": "Carga GPU",
+        "lbl_disk_read": "Disco Lectura",
+        "lbl_disk_write": "Disco Escritura",
+        "lbl_net_down": "Red Descarga",
+        "lbl_net_up": "Red Subida",
+        "lbl_used_of": "Usado de",
+        "lbl_disk_used_short": "Usado",
+        "lbl_sum_load": "Índice carga PC",
+        "lbl_sum_temp": "Temp. media",
+        "lbl_sum_fan": "Veloc. media vent.",
+        "lbl_sum_cooling": "Efic. refriger.",
+        "lbl_sum_disks": "Uso total discos",
+        "lbl_sum_power": "Consumo total",
+        "lbl_sum_sensors": "sens.",
+        "lbl_sum_fans_cnt": "vent.",
+        "lbl_sum_est": "Est.",
+        "lbl_cool_opt": "ÓPTIMO",
+        "lbl_cool_good": "NORMAL",
+        "lbl_cool_warn": "REDUCIDA",
+        "lbl_cool_low": "BAJA",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "No se detectaron sensores de temperatura.\nVerifique LibreHardwareMonitorLib.dll\ny ejecute como Administrador.",
+        "no_fan_data": "No se detectaron ventiladores.\nVerifique LibreHardwareMonitorLib.dll\ny ejecute como Administrador.",
+        "no_disk_data": "No se detectaron particiones de disco.",
+        "no_gpu_data": "Sin datos de GPU",
+        "status_source": "Fuente:",
+        "status_updated": "Actualizado:",
+        "warn_no_admin": "Sin permisos de administrador (algunos sensores no disponibles)",
+        "warn_no_clr": "Falta pythonnet (pip install pythonnet)",
+        "warn_no_dll": "No se encontró LibreHardwareMonitorLib.dll junto al script",
+        "warn_dll_err": "Error al cargar DLL (revise Propiedades -> Desbloquear)",
+        "warn_lhm_driver": "Controlador de placa base bloqueado (revise PawnIO / Defender / Admin)",
+        "about_title": "Acerca de",
+        "about_prog": "Monitor de telemetría de hardware para Windows",
+        "about_author": "Autor:",
+        "about_email": "Correo:",
+        "about_ver": "Versión:",
+        "about_close": "Cerrar",
+    },
+    "pl": {
+        "window_title": f"Monitor systemu v{APP_VERSION}",
+        "header_title": f"MONITOR SYSTEMU v{APP_VERSION}",
+        "size_label": "Rozm.:",
+        "refresh_label": "Odśw.:",
+        "auto_switch_label": "Auto",
+        "theme_names": {
+            "dark": "Ciemny",
+            "light": "Jasny",
+            "gta": "GTA (Miami)",
+            "fallout": "Fallout (Pip-Boy)",
+            "metro": "Metro 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "Ciemny",
+            "light": "Jasny",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "Metro",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "Wykres",
+        "btn_gauges": "Zegary",
+        "btn_lang": "PL",
+        "btn_about": "O autorze",
+        "btn_exit": "Wyjdź",
+        "tab_load": "1. OBCIĄŻENIE",
+        "tab_temp": "2. TEMPERATURY",
+        "tab_fans": "3. WENTYLATORY",
+        "tab_disks": "4. DYSKI",
+        "tab_summary": "5. PODSUMOWANIE",
+        "sec_load": "OBCIĄŻENIE SYSTEMU (PRĘDKOŚCIOMIERZE)",
+        "sec_temp": "CZUJNIKI TEMPERATURY (PALIWO, °C)",
+        "sec_fans": "OBROTY WENTYLATORÓW (OBROTOMIERZE, RPM)",
+        "sec_disks": "ZAJĘTE MIEJSCE NA DYSKACH (WSKAŹNIKI PALIWA)",
+        "sec_summary": "PODSUMOWANIE SYSTEMU (WSKAŹNIKI ZBIORCZE)",
+        "sec_graph": "WYKRES TELEMETRII (0–100%)",
+        "sec_graph_load": "WYKRES: OBCIĄŻENIE SYSTEMU",
+        "sec_graph_temp": "WYKRES: TEMPERATURY CZUJNIKÓW (°C)",
+        "sec_graph_fans": "WYKRES: OBROTY WENTYLATORÓW",
+        "sec_graph_disks": "WYKRES: ZAJĘTE MIEJSCE NA DYSKACH (%)",
+        "sec_graph_summary": "WYKRES: PODSUMOWANIE SYSTEMU",
+        "graph_legend": "LEGENDA KOLORÓW",
+        "graph_scale_hint": "Skala 0–100%",
+        "graph_scale_load": "Skala 0–100% | Dyski 0–250 MB/s | Sieć 0–10 MB/s",
+        "graph_scale_temp": "Skala temperatur: 0–120 °C",
+        "graph_scale_fans": "Skala 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "Skala zajętości dysków: 0–100%",
+        "graph_scale_summary": "Skala 0–100% | Temp 0–120°C | Went 0–4000 RPM | Moc 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "Płyta główna",
+        "cat_ram": "RAM",
+        "cat_gpu": "GPU",
+        "cat_storage": "Dysk",
+        "cat_other": "Czujnik",
+        "lbl_cpu_total": "CPU Razem",
+        "lbl_ram_usage": "Pamięć (RAM)",
+        "lbl_gpu_load": "Obciążenie GPU",
+        "lbl_disk_read": "Dysk Odczyt",
+        "lbl_disk_write": "Dysk Zapis",
+        "lbl_net_down": "Sieć Pobieranie",
+        "lbl_net_up": "Sieć Wysyłanie",
+        "lbl_used_of": "Zajęte z",
+        "lbl_disk_used_short": "Zajęte",
+        "lbl_sum_load": "Indeks obciąż. PC",
+        "lbl_sum_temp": "Śr. temperatura",
+        "lbl_sum_fan": "Śr. obr. wentyl.",
+        "lbl_sum_cooling": "Wydajność chłodz.",
+        "lbl_sum_disks": "Zajętość dysków",
+        "lbl_sum_power": "Całkowita moc",
+        "lbl_sum_sensors": "czuj.",
+        "lbl_sum_fans_cnt": "went.",
+        "lbl_sum_est": "Szac.",
+        "lbl_cool_opt": "OPTYMALNIE",
+        "lbl_cool_good": "NORMA",
+        "lbl_cool_warn": "OBNIŻONA",
+        "lbl_cool_low": "NISKA",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "Nie wykryto czujników temperatury.\nSprawdź LibreHardwareMonitorLib.dll\ni uruchom jako Administrator.",
+        "no_fan_data": "Nie wykryto wentylatorów.\nSprawdź LibreHardwareMonitorLib.dll\ni uruchom jako Administrator.",
+        "no_disk_data": "Nie wykryto partycji dysków.",
+        "no_gpu_data": "Brak danych GPU",
+        "status_source": "Źródło:",
+        "status_updated": "Zaktualizowano:",
+        "warn_no_admin": "Brak uprawnień administratora (część czujników niedostępna)",
+        "warn_no_clr": "Brak pythonnet (pip install pythonnet)",
+        "warn_no_dll": "Nie znaleziono LibreHardwareMonitorLib.dll obok skryptu",
+        "warn_dll_err": "Błąd ładowania DLL (sprawdź Właściwości -> Odblokuj)",
+        "warn_lhm_driver": "Sterownik płyty głównej zablokowany (sprawdź PawnIO / Defender / Admin)",
+        "about_title": "O autorze",
+        "about_prog": "Monitor telemetrii sprzętowej Windows",
+        "about_author": "Autor:",
+        "about_email": "E-mail:",
+        "about_ver": "Wersja:",
+        "about_close": "Zamknij",
+    },
+    "zh": {
+        "window_title": f"系统监控器 v{APP_VERSION}",
+        "header_title": f"系统监控器 v{APP_VERSION}",
+        "size_label": "尺寸:",
+        "refresh_label": "刷新:",
+        "auto_switch_label": "自动",
+        "theme_names": {
+            "dark": "深色",
+            "light": "浅色",
+            "gta": "GTA（迈阿密）",
+            "fallout": "辐射（哔哔小子）",
+            "metro": "地铁 2033",
+            "umbrella": "保护伞公司",
+        },
+        "theme_short_names": {
+            "dark": "深色",
+            "light": "浅色",
+            "gta": "GTA",
+            "fallout": "辐射",
+            "metro": "地铁",
+            "umbrella": "保护伞",
+        },
+        "btn_graph": "图表",
+        "btn_gauges": "仪表",
+        "btn_lang": "ZH",
+        "btn_about": "关于",
+        "btn_exit": "退出",
+        "tab_load": "1. 负载",
+        "tab_temp": "2. 温度",
+        "tab_fans": "3. 风扇",
+        "tab_disks": "4. 磁盘",
+        "tab_summary": "5. 概览",
+        "sec_load": "系统负载（空速表）",
+        "sec_temp": "传感器温度（燃油温度表，°C）",
+        "sec_fans": "风扇转速（转速表，RPM）",
+        "sec_disks": "磁盘已用空间（油量表）",
+        "sec_summary": "系统综合概览",
+        "sec_graph": "遥测图表 (0–100%)",
+        "sec_graph_load": "图表：系统负载",
+        "sec_graph_temp": "图表：传感器温度 (°C)",
+        "sec_graph_fans": "图表：风扇转速",
+        "sec_graph_disks": "图表：磁盘已用空间 (%)",
+        "sec_graph_summary": "图表：系统综合概览",
+        "graph_legend": "颜色图例",
+        "graph_scale_hint": "量程 0–100%",
+        "graph_scale_load": "量程 0–100% | 磁盘 0–250 MB/s | 网络 0–10 MB/s",
+        "graph_scale_temp": "温度量程：0–120 °C",
+        "graph_scale_fans": "量程 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "磁盘占用量程：0–100%",
+        "graph_scale_summary": "量程 0–100% | 温度 0–120°C | 风扇 0–4000 RPM | 功耗 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "主板",
+        "cat_ram": "内存",
+        "cat_gpu": "GPU",
+        "cat_storage": "存储",
+        "cat_other": "传感器",
+        "lbl_cpu_total": "CPU 总负载",
+        "lbl_ram_usage": "内存 (RAM)",
+        "lbl_gpu_load": "GPU 负载",
+        "lbl_disk_read": "磁盘读取",
+        "lbl_disk_write": "磁盘写入",
+        "lbl_net_down": "网络下载",
+        "lbl_net_up": "网络上传",
+        "lbl_used_of": "已用 / 共",
+        "lbl_disk_used_short": "已用",
+        "lbl_sum_load": "整机负载指数",
+        "lbl_sum_temp": "平均设备温度",
+        "lbl_sum_fan": "平均风扇转速",
+        "lbl_sum_cooling": "散热效率",
+        "lbl_sum_disks": "磁盘总占用",
+        "lbl_sum_power": "整机总功耗",
+        "lbl_sum_sensors": "传感器",
+        "lbl_sum_fans_cnt": "风扇",
+        "lbl_sum_est": "估算",
+        "lbl_cool_opt": "极佳",
+        "lbl_cool_good": "正常",
+        "lbl_cool_warn": "下降",
+        "lbl_cool_low": "偏低",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "未检测到温度传感器。\n请检查 LibreHardwareMonitorLib.dll\n并以管理员身份运行。",
+        "no_fan_data": "未检测到风扇。\n请检查 LibreHardwareMonitorLib.dll\n并以管理员身份运行。",
+        "no_disk_data": "未检测到磁盘分区。",
+        "no_gpu_data": "无 GPU 数据",
+        "status_source": "数据源:",
+        "status_updated": "更新时间:",
+        "warn_no_admin": "无管理员权限（部分传感器不可用）",
+        "warn_no_clr": "未安装 pythonnet (pip install pythonnet)",
+        "warn_no_dll": "脚本同目录未找到 LibreHardwareMonitorLib.dll",
+        "warn_dll_err": "DLL 加载失败（请检查文件属性 -> 解除锁定）",
+        "warn_lhm_driver": "主板传感器驱动受阻（请检查 PawnIO / Defender / 管理员权限）",
+        "about_title": "关于作者",
+        "about_prog": "Windows 硬件遥测监控器",
+        "about_author": "作者:",
+        "about_email": "邮箱:",
+        "about_ver": "版本:",
+        "about_close": "关闭",
+    },
+    "he": {
+        "window_title": f"צג מערכת v{APP_VERSION}",
+        "header_title": f"צג מערכת v{APP_VERSION}",
+        "size_label": "גודל:",
+        "refresh_label": "רענון:",
+        "auto_switch_label": "אוטו",
+        "theme_names": {
+            "dark": "כהה",
+            "light": "בהיר",
+            "gta": "GTA (מיאמי)",
+            "fallout": "Fallout (פיפ-בוי)",
+            "metro": "מטרו 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "כהה",
+            "light": "בהיר",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "מטרו",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "גרף",
+        "btn_gauges": "מחוונים",
+        "btn_lang": "HE",
+        "btn_about": "אודות",
+        "btn_exit": "יציאה",
+        "tab_load": "1. עומס",
+        "tab_temp": "2. טמפרטורות",
+        "tab_fans": "3. מאווררים",
+        "tab_disks": "4. דיסקים",
+        "tab_summary": "5. סיכום",
+        "sec_load": "עומס מערכת (מדי מהירות)",
+        "sec_temp": "חיישני טמפרטורה (מד טמפ׳ דלק, °C)",
+        "sec_fans": "מהירות מאווררים (מד סל\"ד, RPM)",
+        "sec_disks": "נפח דיסק תפוס (מדי דלק)",
+        "sec_summary": "סיכום מערכת (מדדים משולבים)",
+        "sec_graph": "גרף טלמטריה (0–100%)",
+        "sec_graph_load": "גרף: עומס מערכת",
+        "sec_graph_temp": "גרף: חיישני טמפרטורה (°C)",
+        "sec_graph_fans": "גרף: מהירות מאווררים",
+        "sec_graph_disks": "גרף: נפח דיסק תפוס (%)",
+        "sec_graph_summary": "גרף: סיכום מערכת",
+        "graph_legend": "מקרא צבעים",
+        "graph_scale_hint": "סולם 0–100%",
+        "graph_scale_load": "סולם 0–100% | דיסק 0–250 MB/s | רשת 0–10 MB/s",
+        "graph_scale_temp": "סולם טמפרטורה: 0–120 °C",
+        "graph_scale_fans": "סולם 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "סולם תפוסת דיסקים: 0–100%",
+        "graph_scale_summary": "סולם 0–100% | טמפ 0–120°C | מאוורר 0–4000 RPM | הספק 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "לוח אם",
+        "cat_ram": "זיכרון",
+        "cat_gpu": "GPU",
+        "cat_storage": "אחסון",
+        "cat_other": "חיישן",
+        "lbl_cpu_total": "עומס CPU",
+        "lbl_ram_usage": "זיכרון (RAM)",
+        "lbl_gpu_load": "עומס GPU",
+        "lbl_disk_read": "קריאת דיסק",
+        "lbl_disk_write": "כתיבת דיסק",
+        "lbl_net_down": "הורדה ברשת",
+        "lbl_net_up": "העלאה ברשת",
+        "lbl_used_of": "תפוס מתוך",
+        "lbl_disk_used_short": "תפוס",
+        "lbl_sum_load": "מדד עומס מחשב",
+        "lbl_sum_temp": "טמפ׳ ממוצעת",
+        "lbl_sum_fan": "מהירות מאוורר ממוצעת",
+        "lbl_sum_cooling": "יעילות קירור",
+        "lbl_sum_disks": "תפוסת דיסקים",
+        "lbl_sum_power": "צריכת חשמל כוללת",
+        "lbl_sum_sensors": "חיישנים",
+        "lbl_sum_fans_cnt": "מאווררים",
+        "lbl_sum_est": "הערכה",
+        "lbl_cool_opt": "מיטבי",
+        "lbl_cool_good": "תקין",
+        "lbl_cool_warn": "מופחתת",
+        "lbl_cool_low": "נמוכה",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "לא זוהו חיישני טמפרטורה.\nבדוק את LibreHardwareMonitorLib.dll\nוהפעל כמנהל מערכת.",
+        "no_fan_data": "לא זוהו מאווררים.\nבדוק את LibreHardwareMonitorLib.dll\nוהפעל כמנהל מערכת.",
+        "no_disk_data": "לא זוהו מחיצות דיסק.",
+        "no_gpu_data": "אין נתוני GPU",
+        "status_source": "מקור:",
+        "status_updated": "עודכן:",
+        "warn_no_admin": "ללא הרשאות מנהל (חלק מהחיישנים לא זמינים)",
+        "warn_no_clr": "חסר pythonnet (pip install pythonnet)",
+        "warn_no_dll": "LibreHardwareMonitorLib.dll לא נמצא ליד הסקריפט",
+        "warn_dll_err": "שגיאה בטעינת DLL (בדוק מאפיינים -> בטל חסימה)",
+        "warn_lhm_driver": "מנהל התקן לוח אם חסום (בדוק PawnIO / Defender / Admin)",
+        "about_title": "אודות",
+        "about_prog": "צג טלמטריית חומרה ל-Windows",
+        "about_author": "מחבר:",
+        "about_email": "דוא\"ל:",
+        "about_ver": "גרסה:",
+        "about_close": "סגור",
+    },
+    "ar": {
+        "window_title": f"مراقب النظام v{APP_VERSION}",
+        "header_title": f"مراقب النظام v{APP_VERSION}",
+        "size_label": "الحجم:",
+        "refresh_label": "التحديث:",
+        "auto_switch_label": "تلقائي",
+        "theme_names": {
+            "dark": "داكن",
+            "light": "فاتح",
+            "gta": "GTA (ميامي)",
+            "fallout": "Fallout (بيب-بوي)",
+            "metro": "مترو 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "داكن",
+            "light": "فاتح",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "مترو",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "مخطط",
+        "btn_gauges": "عدادات",
+        "btn_lang": "AR",
+        "btn_about": "حول",
+        "btn_exit": "خروج",
+        "tab_load": "1. الحمل",
+        "tab_temp": "2. الحرارة",
+        "tab_fans": "3. المراوح",
+        "tab_disks": "4. الأقراص",
+        "tab_summary": "5. الملخص",
+        "sec_load": "حمل النظام (مؤشرات السرعة)",
+        "sec_temp": "حساسات الحرارة (حرارة الوقود، °C)",
+        "sec_fans": "سرعة المراوح (عدادات الدوران، RPM)",
+        "sec_disks": "المساحة المستخدمة بالأقراص (الوقود)",
+        "sec_summary": "ملخص النظام (المؤشرات الشاملة)",
+        "sec_graph": "مخطط القياسات (0–100%)",
+        "sec_graph_load": "مخطط: حمل النظام",
+        "sec_graph_temp": "مخطط: حساسات الحرارة (°C)",
+        "sec_graph_fans": "مخطط: سرعة المراوح",
+        "sec_graph_disks": "مخطط: المساحة المستخدمة (%)",
+        "sec_graph_summary": "مخطط: ملخص النظام",
+        "graph_legend": "دليل الألوان",
+        "graph_scale_hint": "المقياس 0–100%",
+        "graph_scale_load": "المقياس 0–100% | القرص 0–250 MB/s | الشبكة 0–10 MB/s",
+        "graph_scale_temp": "مقياس الحرارة: 0–120 °C",
+        "graph_scale_fans": "المقياس 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "مقياس إشغال الأقراص: 0–100%",
+        "graph_scale_summary": "المقياس 0–100% | حرارة 0–120°C | مراوح 0–4000 RPM | طاقة 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "اللوحة الأم",
+        "cat_ram": "الذاكرة",
+        "cat_gpu": "GPU",
+        "cat_storage": "التخزين",
+        "cat_other": "حساس",
+        "lbl_cpu_total": "إجمالي CPU",
+        "lbl_ram_usage": "الذاكرة (RAM)",
+        "lbl_gpu_load": "حمل GPU",
+        "lbl_disk_read": "قراءة القرص",
+        "lbl_disk_write": "كتابة القرص",
+        "lbl_net_down": "تنزيل الشبكة",
+        "lbl_net_up": "رفع الشبكة",
+        "lbl_used_of": "مستخدم من",
+        "lbl_disk_used_short": "مستخدم",
+        "lbl_sum_load": "مؤشر حمل الجهاز",
+        "lbl_sum_temp": "متوسط الحرارة",
+        "lbl_sum_fan": "متوسط سرعة المراوح",
+        "lbl_sum_cooling": "كفاءة التبريد",
+        "lbl_sum_disks": "إجمالي إشغال الأقراص",
+        "lbl_sum_power": "إجمالي استهلاك الطاقة",
+        "lbl_sum_sensors": "حساس",
+        "lbl_sum_fans_cnt": "مروحة",
+        "lbl_sum_est": "تقدير",
+        "lbl_cool_opt": "ممتاز",
+        "lbl_cool_good": "طبيعي",
+        "lbl_cool_warn": "منخفضة",
+        "lbl_cool_low": "ضعيفة",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "لم يتم العثور على حساسات حرارة.\nتحقق من LibreHardwareMonitorLib.dll\nوشغّل البرنامج كمسؤول.",
+        "no_fan_data": "لم يتم العثور على مراوح.\nتحقق من LibreHardwareMonitorLib.dll\nوشغّل البرنامج كمسؤول.",
+        "no_disk_data": "لم يتم العثور على أقسام أقراص.",
+        "no_gpu_data": "لا توجد بيانات GPU",
+        "status_source": "المصدر:",
+        "status_updated": "التحديث:",
+        "warn_no_admin": "بدون صلاحيات مسؤول (بعض الحساسات غير متاحة)",
+        "warn_no_clr": "حزمة pythonnet غير مثبتة (pip install pythonnet)",
+        "warn_no_dll": "لم يتم العثور على LibreHardwareMonitorLib.dll بجانب السكربت",
+        "warn_dll_err": "فشل تحميل DLL (تحقق من الخصائص -> إلغاء الحظر)",
+        "warn_lhm_driver": "تعذر الوصول لحساسات اللوحة الأم (تحقق من PawnIO / Defender / Admin)",
+        "about_title": "حول البرنامج",
+        "about_prog": "مراقب قياسات عتاد Windows",
+        "about_author": "المؤلف:",
+        "about_email": "البريد:",
+        "about_ver": "الإصدار:",
+        "about_close": "إغلاق",
+    },
+    "fa": {
+        "window_title": f"مانیتور سیستم v{APP_VERSION}",
+        "header_title": f"مانیتور سیستم v{APP_VERSION}",
+        "size_label": "اندازه:",
+        "refresh_label": "بروزرسانی:",
+        "auto_switch_label": "خودکار",
+        "theme_names": {
+            "dark": "تیره",
+            "light": "روشن",
+            "gta": "GTA (میامی)",
+            "fallout": "Fallout (پیپ‌بوی)",
+            "metro": "مترو 2033",
+            "umbrella": "Umbrella Corporation",
+        },
+        "theme_short_names": {
+            "dark": "تیره",
+            "light": "روشن",
+            "gta": "GTA",
+            "fallout": "Fallout",
+            "metro": "مترو",
+            "umbrella": "Umbrella",
+        },
+        "btn_graph": "نمودار",
+        "btn_gauges": "عقربه‌ها",
+        "btn_lang": "FA",
+        "btn_about": "درباره",
+        "btn_exit": "خروج",
+        "tab_load": "1. بار سیستم",
+        "tab_temp": "2. دماها",
+        "tab_fans": "3. فن‌ها",
+        "tab_disks": "4. دیسک‌ها",
+        "tab_summary": "5. خلاصه",
+        "sec_load": "بار سیستم (سرعت‌سنج‌ها)",
+        "sec_temp": "سنسورهای دما (دمای سوخت، °C)",
+        "sec_fans": "سرعت فن‌ها (دورسنج‌ها، RPM)",
+        "sec_disks": "فضای اشغال‌شده دیسک‌ها (نشانگر سوخت)",
+        "sec_summary": "خلاصه وضعیت سیستم (شاخص‌های کل)",
+        "sec_graph": "نمودار تله‌متری (0–100%)",
+        "sec_graph_load": "نمودار: بار سیستم",
+        "sec_graph_temp": "نمودار: سنسورهای دما (°C)",
+        "sec_graph_fans": "نمودار: سرعت فن‌ها",
+        "sec_graph_disks": "نمودار: فضای اشغال‌شده دیسک‌ها (%)",
+        "sec_graph_summary": "نمودار: خلاصه وضعیت سیستم",
+        "graph_legend": "راهنمای رنگ‌ها",
+        "graph_scale_hint": "مقیاس 0–100%",
+        "graph_scale_load": "مقیاس 0–100% | دیسک 0–250 MB/s | شبکه 0–10 MB/s",
+        "graph_scale_temp": "مقیاس دما: 0–120 °C",
+        "graph_scale_fans": "مقیاس 0–100% (0–4000 RPM / 0–100%)",
+        "graph_scale_disks": "مقیاس اشغال دیسک: 0–100%",
+        "graph_scale_summary": "مقیاس 0–100% | دما 0–120°C | فن 0–4000 RPM | توان 0–600 W",
+        "cat_cpu": "CPU",
+        "cat_mobo": "مادربرد",
+        "cat_ram": "حافظه",
+        "cat_gpu": "GPU",
+        "cat_storage": "ذخیره‌سازی",
+        "cat_other": "سنسور",
+        "lbl_cpu_total": "کل CPU",
+        "lbl_ram_usage": "حافظه (RAM)",
+        "lbl_gpu_load": "بار GPU",
+        "lbl_disk_read": "خواندن دیسک",
+        "lbl_disk_write": "نوشتن دیسک",
+        "lbl_net_down": "دریافت شبکه",
+        "lbl_net_up": "ارسال شبکه",
+        "lbl_used_of": "مصرف از",
+        "lbl_disk_used_short": "مصرف‌شده",
+        "lbl_sum_load": "شاخص بار سیستم",
+        "lbl_sum_temp": "میانگین دما",
+        "lbl_sum_fan": "میانگین دور فن",
+        "lbl_sum_cooling": "بازده خنک‌سازی",
+        "lbl_sum_disks": "اشغال کل دیسک‌ها",
+        "lbl_sum_power": "توان مصرفی کل",
+        "lbl_sum_sensors": "سنسور",
+        "lbl_sum_fans_cnt": "فن",
+        "lbl_sum_est": "تخمین",
+        "lbl_cool_opt": "عالی",
+        "lbl_cool_good": "عادی",
+        "lbl_cool_warn": "کاهش‌یافته",
+        "lbl_cool_low": "ضعیف",
+        "unit_ms": "ms",
+        "unit_s": "s",
+        "unit_gb": "GB",
+        "unit_mb_s": "MB/s",
+        "unit_kb_s": "KB/s",
+        "unit_mhz": "MHz",
+        "unit_w": "W",
+        "no_temp_data": "سنسور دمایی یافت نشد.\nفایل LibreHardwareMonitorLib.dll را بررسی کنید\nو با دسترسی مدیر اجرا نمایید.",
+        "no_fan_data": "فنی یافت نشد.\nفایل LibreHardwareMonitorLib.dll را بررسی کنید\nو با دسترسی مدیر اجرا نمایید.",
+        "no_disk_data": "پارتیشن دیسکی یافت نشد.",
+        "no_gpu_data": "داده‌ای برای GPU نیست",
+        "status_source": "منبع:",
+        "status_updated": "بروزرسانی:",
+        "warn_no_admin": "بدون دسترسی مدیر (برخی سنسورها در دسترس نیستند)",
+        "warn_no_clr": "بسته pythonnet نصب نیست (pip install pythonnet)",
+        "warn_no_dll": "فایل LibreHardwareMonitorLib.dll کنار اسکریپت یافت نشد",
+        "warn_dll_err": "خطا در بارگذاری DLL (گزینه Unblock در Properties را بررسی کنید)",
+        "warn_lhm_driver": "دسترسی به سنسور مادربرد مسدود است (PawnIO / Defender / Admin را بررسی کنید)",
+        "about_title": "درباره",
+        "about_prog": "مانیتور تله‌متری سخت‌افزار ویندوز",
+        "about_author": "نویسنده:",
+        "about_email": "ایمیل:",
+        "about_ver": "نسخه:",
+        "about_close": "بستن",
+    },
 }
+
+LANG_ORDER: Tuple[str, ...] = ("ru", "en", "de", "fr", "it", "es", "pl", "zh", "he", "ar", "fa")
+LANG_DISPLAY: Dict[str, Tuple[str, str]] = {
+    "ru": ("RU", "Русский"),
+    "en": ("EN", "English"),
+    "de": ("DE", "Deutsch"),
+    "fr": ("FR", "Français"),
+    "it": ("IT", "Italiano"),
+    "es": ("ES", "Español"),
+    "pl": ("PL", "Polski"),
+    "zh": ("ZH", "简体中文"),
+    "he": ("HE", "עברית"),
+    "ar": ("AR", "العربية"),
+    "fa": ("FA", "فارسی"),
+}
+
+
+def get_next_lang(current: str) -> str:
+    """Return the next language code in LANG_ORDER (wraps around)."""
+    try:
+        idx = LANG_ORDER.index(current)
+    except ValueError:
+        return LANG_ORDER[0]
+    return LANG_ORDER[(idx + 1) % len(LANG_ORDER)]
 
 
 class GUITHREADINFO(ctypes.Structure):
@@ -2116,7 +3243,7 @@ class GraphSection(tk.Frame):
             self.header_frame,
             text=scale_hint,
             bg=COLORS["accent_dark"],
-            fg="#DBEAFE",
+            fg=COLORS["on_accent"],
             font=("Consolas", 8),
             anchor="e",
             padx=8,
@@ -2149,7 +3276,7 @@ class GraphSection(tk.Frame):
         self.config(bg=COLORS["panel_bg"], highlightbackground=COLORS["border"])
         self.header_frame.config(bg=COLORS["accent_dark"])
         self.title_label.config(bg=COLORS["accent_dark"], fg=COLORS["on_accent"])
-        self.hint_label.config(bg=COLORS["accent_dark"], fg="#DBEAFE")
+        self.hint_label.config(bg=COLORS["accent_dark"], fg=COLORS["on_accent"])
         self.clock_label.config(
             bg=COLORS["lcd_bg"],
             fg=COLORS["text"],
@@ -2377,6 +3504,8 @@ class SystemMonitorApp:
         self.root.bind("G", lambda _e: self.toggle_graph_mode())
         self.root.bind("t", lambda _e: self.toggle_theme())
         self.root.bind("T", lambda _e: self.toggle_theme())
+        self.root.bind("l", lambda _e: self.toggle_language())
+        self.root.bind("L", lambda _e: self.toggle_language())
 
         self.collector = TelemetryCollector()
         self.collector.set_interval_ms(self.refresh_ms)
@@ -2625,10 +3754,10 @@ class SystemMonitorApp:
         self._pin_after_id = self.root.after(150, self._schedule_pin_guard)
 
     def _get_theme_btn_text(self) -> str:
-        t = TRANSLATIONS[self.lang]
         if self.win_width <= 860:
-            return "☀" if self.theme == "dark" else "☾"
-        return t["btn_theme_light"] if self.theme == "dark" else t["btn_theme_dark"]
+            return "◆ ▼"
+        short_name = TRANSLATIONS[self.lang]["theme_short_names"][self.theme]
+        return f"{short_name} ▼"
 
     def _build_header(self) -> None:
         header = tk.Frame(
@@ -2694,10 +3823,9 @@ class SystemMonitorApp:
         )
         self.btn_about.pack(side="right", padx=3)
 
-        self.btn_lang = tk.Button(
+        self.lang_btn = tk.Menubutton(
             controls,
-            text=TRANSLATIONS[self.lang]["btn_lang"],
-            command=self.toggle_language,
+            text=self._get_lang_btn_text(),
             bg=COLORS["lang_bg"],
             fg=COLORS["on_accent"],
             activebackground=COLORS["lang_act"],
@@ -2708,15 +3836,25 @@ class SystemMonitorApp:
             highlightthickness=1,
             highlightbackground=COLORS["lang_border"],
             padx=8,
-            pady=3,
+            pady=4,
             cursor="hand2",
         )
-        self.btn_lang.pack(side="right", padx=3)
+        self.lang_menu = tk.Menu(
+            self.lang_btn,
+            tearoff=0,
+            bg=COLORS["panel_bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["lang_act"],
+            activeforeground=COLORS["on_accent"],
+            font=("Segoe UI", 9),
+        )
+        self.lang_btn.config(menu=self.lang_menu)
+        self._populate_lang_menu()
+        self.lang_btn.pack(side="right", padx=3)
 
-        self.btn_theme = tk.Button(
+        self.theme_btn = tk.Menubutton(
             controls,
             text=self._get_theme_btn_text(),
-            command=self.toggle_theme,
             bg=COLORS["theme_bg"],
             fg=COLORS["theme_fg"],
             activebackground=COLORS["theme_act"],
@@ -2727,10 +3865,21 @@ class SystemMonitorApp:
             highlightthickness=1,
             highlightbackground=COLORS["theme_border"],
             padx=8,
-            pady=3,
+            pady=4,
             cursor="hand2",
         )
-        self.btn_theme.pack(side="right", padx=3)
+        self.theme_menu = tk.Menu(
+            self.theme_btn,
+            tearoff=0,
+            bg=COLORS["panel_bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["accent"],
+            activeforeground=COLORS["on_accent"],
+            font=("Segoe UI", 9),
+        )
+        self.theme_btn.config(menu=self.theme_menu)
+        self._populate_theme_menu()
+        self.theme_btn.pack(side="right", padx=3)
 
         self.btn_graph = tk.Button(
             controls,
@@ -2848,11 +3997,38 @@ class SystemMonitorApp:
             )
         self.size_btn.config(text=f"{format_window_size(self.win_width, self.win_height)} ▼")
 
+    def _get_lang_btn_text(self) -> str:
+        code, _native = LANG_DISPLAY[self.lang]
+        return f"{code} ▼"
+
+    def _populate_lang_menu(self) -> None:
+        self.lang_menu.delete(0, "end")
+        for lang_code in LANG_ORDER:
+            code, native = LANG_DISPLAY[lang_code]
+            prefix = "✓ " if lang_code == self.lang else "   "
+            self.lang_menu.add_command(
+                label=f"{prefix}{native} ({code})",
+                command=lambda lc=lang_code: self.on_change_language(lc),
+            )
+        self.lang_btn.config(text=self._get_lang_btn_text())
+
+    def _populate_theme_menu(self) -> None:
+        self.theme_menu.delete(0, "end")
+        names = TRANSLATIONS[self.lang]["theme_names"]
+        for mode in THEME_ORDER:
+            prefix = "✓ " if mode == self.theme else "   "
+            self.theme_menu.add_command(
+                label=f"{prefix}{names[mode]}",
+                command=lambda m=mode: self.on_change_theme(m),
+            )
+        self.theme_btn.config(text=self._get_theme_btn_text())
+
     def _update_header_compact_mode(self) -> None:
         """Adapt header and nav bar fonts for narrow windows (800x480) so all controls fit cleanly."""
         compact = self.win_width <= 860
         self.lbl_app_title.config(font=("Segoe UI", 9 if compact else 11, "bold"))
-        self.btn_theme.config(text=self._get_theme_btn_text())
+        self.theme_btn.config(text=self._get_theme_btn_text())
+        self.lang_btn.config(text=self._get_lang_btn_text())
         if compact:
             self.lbl_refresh.pack_forget()
             self.lbl_size.pack_forget()
@@ -3215,13 +4391,20 @@ class SystemMonitorApp:
         self._summary_signature = None
         self._update_ui()
 
-    def toggle_theme(self) -> None:
-        self.theme = "light" if self.theme == "dark" else "dark"
+    def on_change_theme(self, mode: str) -> None:
+        if mode not in THEMES or mode == self.theme:
+            return
+        self.theme = mode
         COLORS.update(THEMES[self.theme])
+        self._populate_theme_menu()
         self.apply_theme()
 
+    def toggle_theme(self) -> None:
+        """Cycle through all available interface themes (bound to the T key)."""
+        self.on_change_theme(get_next_theme(self.theme))
+
     def apply_theme(self) -> None:
-        """Apply the active dark or light theme palette across all containers, controls, gauges, and graphs."""
+        """Apply the active interface theme palette across all containers, controls, gauges, and graphs."""
         self.root.configure(bg=COLORS["bg"])
 
         # Header & controls
@@ -3249,7 +4432,7 @@ class SystemMonitorApp:
                 activeforeground=COLORS["on_accent"],
             )
 
-        self.btn_theme.config(
+        self.theme_btn.config(
             text=self._get_theme_btn_text(),
             bg=COLORS["theme_bg"],
             fg=COLORS["theme_fg"],
@@ -3257,12 +4440,25 @@ class SystemMonitorApp:
             activeforeground=COLORS["theme_fg"],
             highlightbackground=COLORS["theme_border"],
         )
-        self.btn_lang.config(
+        self.theme_menu.config(
+            bg=COLORS["panel_bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["accent"],
+            activeforeground=COLORS["on_accent"],
+        )
+        self.lang_btn.config(
+            text=self._get_lang_btn_text(),
             bg=COLORS["lang_bg"],
             fg=COLORS["on_accent"],
             activebackground=COLORS["lang_act"],
             activeforeground=COLORS["on_accent"],
             highlightbackground=COLORS["lang_border"],
+        )
+        self.lang_menu.config(
+            bg=COLORS["panel_bg"],
+            fg=COLORS["text"],
+            activebackground=COLORS["lang_act"],
+            activeforeground=COLORS["on_accent"],
         )
         self.btn_about.config(
             bg=COLORS["about_bg"],
@@ -3323,8 +4519,10 @@ class SystemMonitorApp:
             self._about_win.destroy()
             self.open_about()
 
-    def toggle_language(self) -> None:
-        self.lang = "en" if self.lang == "ru" else "ru"
+    def on_change_language(self, lang_code: str) -> None:
+        if lang_code not in TRANSLATIONS or lang_code == self.lang:
+            return
+        self.lang = lang_code
         t = TRANSLATIONS[self.lang]
 
         self.root.title(t["window_title"])
@@ -3332,8 +4530,8 @@ class SystemMonitorApp:
         self.lbl_size.config(text=t["size_label"])
         self.lbl_refresh.config(text=t["refresh_label"])
         self.lbl_auto_switch.config(text=t["auto_switch_label"])
-        self.btn_theme.config(text=self._get_theme_btn_text())
-        self.btn_lang.config(text=t["btn_lang"])
+        self._populate_theme_menu()
+        self._populate_lang_menu()
         self.btn_about.config(text=t["btn_about"])
         self.btn_exit.config(text=t["btn_exit"])
 
@@ -3365,6 +4563,10 @@ class SystemMonitorApp:
         if self._about_win and self._about_win.winfo_exists():
             self._about_win.destroy()
             self.open_about()
+
+    def toggle_language(self) -> None:
+        """Cycle through all available interface languages (bound to the L key)."""
+        self.on_change_language(get_next_lang(self.lang))
 
     def open_about(self) -> None:
         if self._about_win and self._about_win.winfo_exists():

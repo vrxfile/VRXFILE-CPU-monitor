@@ -1,11 +1,11 @@
 # VRXFILE CPU Monitor
 
-A lightweight, always-on-top Windows hardware telemetry monitor built with Python (`Tkinter`) and styled after an aviation instrument panel. It displays real-time system utilization, temperatures, fan speeds, used disk space, and a composite system summary as scalable analog dial gauges with digital readouts underneath, plus a unified multi-parameter live graph view and Dark/Light themes.
+A lightweight, always-on-top Windows hardware telemetry monitor built with Python (`Tkinter`) and styled after an aviation instrument panel. It displays real-time system utilization, temperatures, fan speeds, used disk space, and a composite system summary as scalable analog dial gauges with digital readouts underneath, plus a unified multi-parameter live graph view and 6 selectable interface themes.
 
 ## Features
 
 - **Always-On-Top & Minimize Protection** — Anchored at `(0, 0)` with selectable window sizes (`800×480`, `1024×600` default, `1280×720`, `1280×800`, `1920×1080`), stays above other windows and resists minimizing (including `Win+D` / `Win+M`), without closing open dropdown menus or flashing dialogs.
-- **Dark & Light Interface Themes** — Instant header toggle button (or `T` key) switches the entire cockpit interface, aviation gauges, and live graph palette between Dark (night cockpit) and Light (daylight avionics) modes.
+- **6 Selectable Interface Themes** — Header theme dropdown selector (or press `T` to cycle) restyles the entire cockpit interface, aviation gauges, and live graph palette across **Dark** (night cockpit), **Light** (daylight avionics), **GTA (Miami)** (80s neon synthwave), **Fallout (Pip-Boy)** (green CRT phosphor terminal), **Metro 2033** (underground bunker brass & Nixie-tube amber), and **Umbrella Corporation** (Raccoon City Hive obsidian & crimson).
 - **5 Switchable Instrument Screens** (click tabs or press keys `1`–`5`):
   1. **Utilization** — Airspeed indicators for CPU, RAM, GPU, Disk Read/Write, and Network Down/Up.
   2. **Temperatures** — Fuel temperature gauges (`°C`) for CPU, Motherboard, RAM, GPU, and Storage sensors (automatically excluding static SSD `Warning`/`Critical` threshold values).
@@ -22,7 +22,7 @@ A lightweight, always-on-top Windows hardware telemetry monitor built with Pytho
 - **Dynamic Auto-Sizing Layout** — Automatically computes the optimal grid and scales every gauge or graph legend so all items fit on one screen without scrollbars.
 - **Multi-Source Sensor Backend** — Reads hardware temperatures, fan speeds, loads, and power draw directly via `LibreHardwareMonitorLib.dll` (`pythonnet` 3.x compatible enum handling and resilient `SubHardware` SuperIO/EC traversal), with automatic WMI fallback (`root\LibreHardwareMonitor`, `root\OpenHardwareMonitor`, and `root\CIMV2` `Win32_Fan` via `.NET System.Management`), `NVML` GPU load/temp/power/multi-fan fallback for NVIDIA GPUs, and `psutil` for CPU, memory, disk, and network metrics.
 - **Automatic Tab Switching & Live Clock** — Built-in Auto toggle switch with selectable cycling intervals (`1 s`, `2 s`, `5 s`, `10 s` default, `30 s`, `45 s`, `60 s`, `90 s`, `180 s`, `300 s`) across all 5 tabs (works in both Gauge and Graph modes), plus a live main-window digital clock (`HH:MM:SS`) and date (`DD.MM.YYYY`).
-- **Configurable & Bilingual** — Refresh interval selector (`100 ms` – `10 s`), instant `RU` / `EN` language switch, and automatic UAC elevation on Windows.
+- **Configurable & Multilingual (11 Languages)** — Refresh interval selector (`100 ms` – `10 s`), instant language dropdown selector supporting **Russian (`RU`)**, **English (`EN`)**, **German (`DE`)**, **French (`FR`)**, **Italian (`IT`)**, **Spanish (`ES`)**, **Polish (`PL`)**, **Chinese Simplified (`ZH`)**, **Hebrew (`HE`)**, **Arabic (`AR`)**, and **Persian (`FA`)** (or press `L` to cycle), and automatic UAC elevation on Windows.
 
 ## Requirements
 
@@ -59,7 +59,7 @@ python VRXFILE-CPU-monitor.py
   ```bash
   python VRXFILE-CPU-monitor.py --no-elevate
   ```
-- Use keys `1`–`5` to switch instrument screens, press `G` to toggle Graph mode, or press `T` to toggle Dark/Light theme.
+- Use keys `1`–`5` to switch instrument screens, press `G` to toggle Graph mode, press `T` to cycle through all 6 themes, or pick a language from the blue header dropdown (press `L` to cycle through all 11 languages).
 
 ## Troubleshooting Motherboard & CPU Fans
 
@@ -71,7 +71,7 @@ If only GPU fans appear while CPU and motherboard fans are missing on Windows 10
 
 ## Project Structure
 
-- `VRXFILE-CPU-monitor.py` — Main Tkinter application, Dark/Light theme engine, WinAPI pin/anti-minimize guard, multi-source telemetry collector (LHM + WMI + NVML + psutil), scalable aviation gauge widgets, 5th composite Summary screen, and live multi-parameter graph panel.
+- `VRXFILE-CPU-monitor.py` — Main Tkinter application, 6-theme engine (`Dark`, `Light`, `GTA (Miami)`, `Fallout (Pip-Boy)`, `Metro 2033`, `Umbrella Corporation`), WinAPI pin/anti-minimize guard, multi-source telemetry collector (LHM + WMI + NVML + psutil), scalable aviation gauge widgets, 5th composite Summary screen, and live multi-parameter graph panel.
 - `requirements.txt` — Python dependencies (`psutil`, `pythonnet`, `clr-loader`, `nvidia-ml-py`).
 - `README.md` — Project documentation.
 
